@@ -340,11 +340,14 @@ main{flex:1;min-height:0;display:flex;position:relative}
 .hubbar .flsep{flex:none;align-self:stretch;background:#DADFDB}
 @media (min-width:821px){.hubbar #hflt{font-size:16px;padding:7px 6px}.hubbar .flsep{height:1px;margin:3px 0 4px}}
 /* 地図での3段階（濃い・中くらい・薄い） */
-#mapwrap #wsvg.filter .nd{opacity:.07;filter:grayscale(1)}
-#mapwrap #wsvg.filter .nd.fl-near{opacity:.32;filter:grayscale(.85)}
-#mapwrap #wsvg.filter .nd.fl-full{opacity:1;filter:none}
+#mapwrap #wsvg.filter .nd{opacity:.07}
+#mapwrap #wsvg.filter .nd.fl-near{opacity:.32}
+#mapwrap #wsvg.filter .nd.fl-full{opacity:1}
+/* 外れた処方は灰色に塗り替える（CSS の filter を使うと iPhone の Safari で重なり順が崩れ、薄い札が手前に出るため） */
+#mapwrap #wsvg.filter .nd:not(.fl-full):not(.sel):not(.hov):not(.herb) .box{fill:#EEF0EE;stroke:#B4BCBA}
+#mapwrap #wsvg.filter .nd:not(.fl-full):not(.sel):not(.hov):not(.herb) rect:not(.box){fill:#DCE1DF}
+#mapwrap #wsvg.filter .nd:not(.fl-full):not(.sel):not(.hov):not(.herb) text{fill:#5E686A}
 #mapwrap #wsvg.filter .nd.fl-full .box{stroke-width:6}
-#mapwrap #wsvg.filter .nd.sel,#mapwrap #wsvg.filter .nd.hov{filter:none}
 #mapwrap #wsvg.filter .nd.sel,#mapwrap #wsvg.filter .nd.hov,#mapwrap #wsvg.filter .nd.herb{opacity:1}
 #mapwrap #wsvg.filter .nd.sel .box{stroke-width:6}
 #mapwrap #wsvg.filter .ed,#mapwrap #wsvg.filter .plus,#mapwrap #wsvg.filter .rl2{opacity:.06}
@@ -708,7 +711,7 @@ function initNet(){if(W.init){resizeWorld();return}W.init=true;
     g.onmouseenter=()=>hoverNode(n,true);g.onmouseleave=()=>hoverNode(n,false)});
   const xs=NAMES.flatMap(n=>[ND[n].x-ND[n].width/2,ND[n].x+ND[n].width/2]),ys=NAMES.flatMap(n=>[ND[n].y-ND[n].height/2,ND[n].y+ND[n].height/2]);
   W.bounds={x:Math.min(...xs)-50,y:Math.min(...ys)-130,w:Math.max(...xs)-Math.min(...xs)+100,h:Math.max(...ys)-Math.min(...ys)+180};
-  svg.classList.add('overall');bindWorld();hubBar();drawInfo();resizeWorld();{const tg=target2D(null);NAMES.forEach(n=>{ND[n].x=tg.T[n][0];ND[n].y=tg.T[n][1]});W.ov=1;setCam(tg.cam.cx,tg.cam.cy,tg.cam.k)}updGeom();W.ready=true;
+  svg.classList.add('overall');orderNodes();bindWorld();hubBar();drawInfo();resizeWorld();{const tg=target2D(null);NAMES.forEach(n=>{ND[n].x=tg.T[n][0];ND[n].y=tg.T[n][1]});W.ov=1;setCam(tg.cam.cx,tg.cam.cy,tg.cam.k)}updGeom();W.ready=true;
   new ResizeObserver(()=>resizeWorld()).observe(wrap);
 }
 /* カメラ */
@@ -793,7 +796,7 @@ function focusPanel(s,opt){opt=opt||{};if(!W.init)initNet();W.focus=s;
   NAMES.forEach(n=>{const nd=ND[n];const inP=!!s&&PS[s].has(n);nd.g.classList.toggle('mem',inP&&nd.sys===s);nd.g.classList.toggle('fx',inP&&nd.sys!==s)});
   EL.forEach(e=>{const on=!!s&&e.panels.has(s);e.path.classList.toggle('on',on);if(e.plus)e.plus.classList.toggle('on',on)});
   REL.forEach(e=>e.path.classList.toggle('on',!!s&&PS[s].has(e.s)&&PS[s].has(e.t)));
-  markBar(s);drawInfo();if(FLREADY)flUpdate();
+  markBar(s);drawInfo();if(FLREADY)flUpdate();else orderNodes();
   if(s&&current&&!PS[s].has(current))select(null);else syncCmp();
   C3.dirty=true;if(view==='d3')return focus3D(s,opt);
   return go2D(s).then(ok=>{if(ok&&opt.then)opt.then();return ok})}
@@ -1145,8 +1148,12 @@ function flBadge(){const b=$('#hflt');if(!b)return;const k=flItems().length,m=k&
 function applyFilterView(){if(typeof C3!=='undefined'){C3.dirty=true;C3.settle=Math.max(C3.settle,20);C3.transUntil=performance.now()+600}
   if(!W.init)return;const a=flActive();svg.classList.toggle('filter',a);
   NAMES.forEach(n=>{const g=ND[n].g;if(!g)return;const t=a?FL.tier[n]:null;g.classList.toggle('fl-full',t==='full');g.classList.toggle('fl-near',t==='near');g.classList.toggle('fl-far',t==='far')});
-  // 重なったときに「濃い」処方が手前に来るよう描く順を変える（解除で元の順に戻す）
-  const ord=a?['far','near','full'].flatMap(t=>NAMES.filter(n=>FL.tier[n]===t)):NAMES;ord.forEach(n=>{if(ND[n].g)gN.appendChild(ND[n].g)})}
+  orderNodes()}
+// 重なったときに「濃い」札が手前に来るよう描く順を変える（SVG は後に置いたものが手前）
+// 証で絞る＝外れ→1つ足りない→合う、基本処方を選択中＝範囲外→関連→所属、全体＝その他→基本処方
+function orderNodes(){if(!W.init)return;const a=flActive(),s=W.focus;
+  const rk=n=>{const g=ND[n].g;return a?({far:0,near:1,full:2}[FL.tier[n]]||0):s?(g.classList.contains('mem')?2:g.classList.contains('fx')?1:0):(ND[n].hub?1:0)};
+  [0,1,2].forEach(r=>NAMES.forEach(n=>{if(ND[n].g&&rk(n)===r)gN.appendChild(ND[n].g)}))}
 function flUpdate(){scoreAll();renderFilter();flBadge();applyFilterView()}
 function flOpen(on){FL.on=on;const b=$('#hflt');if(b)b.setAttribute('aria-pressed',on);flUpdate()}
 function flToggle(g,v){const one=FLG.find(x=>x[0]===g)[3];if(one)FL.sel[g]=FL.sel[g]===v?null:v;else if(FL.sel[g].has(v))FL.sel[g].delete(v);else FL.sel[g].add(v);flUpdate()}

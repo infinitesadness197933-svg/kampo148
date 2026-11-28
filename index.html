@@ -1132,7 +1132,7 @@ function renderFilter(){const nw=$('#nw');nw.classList.toggle('flon',FL.on);if(!
   const it=flItems(),k=it.length,sg=FL_SUG?FL.sug:null,picked=it.map(x=>x[1]).join('・');
   const rows=FLG.map(([g,lab,vals,one])=>`<div class="flg" role="group" aria-label="${lab}"><span class="fll">${lab}<small>${one?'1つ選ぶ':'複数可'}</small></span><div class="flbs">${vals.map(v=>{
     const on=one?FL.sel[g]===v:FL.sel[g].has(v);const s=sg&&sg.g===g&&sg.v===v;
-    return `<button data-g="${g}" data-v="${v}" aria-pressed="${on}"${s?' class="sug" title="次はこれ"':''}>${v}${s?'<i>次はこれ</i>':''}</button>`}).join('')}${g==='zf'?'<span class="flnote">胃＝胃腸全体、腎＝泌尿も含む（下書き）</span>':''}</div></div>`).join('');
+    return `<button data-g="${g}" data-v="${v}" aria-pressed="${on}"${s?' class="sug" title="次はこれ"':''}>${v}${s?'<i>次はこれ</i>':''}</button>`}).join('')}${g==='zf'?'<span class="flnote">胃＝胃腸全体、腎＝泌尿も含む</span>':''}</div></div>`).join('');
   const full=k?FL.rank.filter(n=>FL.tier[n]==='full').length:0;
   const sugT=sg?`<div class="flsug"><b>次はこれ：${sg.v}</b>　押すと上位の候補が${sg.up}件と${sg.dn}件に分かれます</div>`:(FL_SUG&&k?'<div class="flsug mute">どの証を押しても、上位の候補はこれ以上分かれません</div>':'');
   const sco=FL.scope?`<div class="flsc" style="border-color:${sysCol(FL.scope)}"><b style="color:${sysCol(FL.scope)}">${esc(HUB[FL.scope])}関連</b>の${FL.rank.length}処方から絞ります<span class="mute">（← 戻るで全処方）</span></div>`:'<div class="flsc">全処方から絞ります<span class="mute">（基本処方を選ぶと、その関連処方の中で絞ります）</span></div>';

@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>保険収載148処方 成り立ち関係図 v17</title>
+<style>
+/* VOICE: 教科書の図版。静かで、文字が主役
+   IDEA: 書籍の「図34 四物湯関連」— 基本処方を中央に、足し算で枝分かれする
+   PICTURE: 基本処方ページの括弧型ツリーと、合方の線が合流する「＋」
+   COLOUR: 紙の白に、作用ごとの色（補気=緑・補血=橙・清熱=青…）だけを置く
+   TYPE/LAYOUT: BIZ UDPゴシック。処方名は大きく、適応は控えめ。左右に広がる対称の図 */
+:root{--paper:#F6F7F4;--ink:#1F2A2C;--sub:#5B676A;--line:#8E9A9C;--merge:#D9822B;--rule:#DADFDB;
+  --f:"BIZ UDPGothic","BIZ UDPゴシック","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font-family:var(--f);font-size:17px}
+button{font-family:inherit;font-size:16px;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid #2F6FB0;outline-offset:2px}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--rule);background:#FBFCFA;flex-wrap:wrap}
+h1{font-size:21px;margin:0;white-space:nowrap}
+.tabs{display:flex;gap:4px;background:#E9ECE8;border-radius:10px;padding:4px}
+.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:7px;color:var(--sub);font-weight:700;white-space:nowrap}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(30,40,40,.15)}
+.search{margin-left:auto}
+.search input{font:inherit;font-size:17px;padding:7px 10px;border:1px solid #C9D0CC;border-radius:8px;width:240px;background:#fff}
+main{flex:1;min-height:0;display:flex;position:relative}
+.view{flex:1;min-width:0;position:relative;display:none;overflow:hidden}
+.view.on{display:flex;flex-direction:column}
+#panel{width:0;flex:none;background:#fff;border-left:0 solid var(--rule);overflow:hidden;padding:0;transition:width .38s cubic-bezier(.4,0,.2,1)}
+#panel.on{width:480px;border-left-width:1px;overflow:auto}
+#pin{width:480px;padding:18px 20px 40px}
+#panel .x{float:right;border:0;background:#EEF0ED;border-radius:50%;width:36px;height:36px;font-size:20px}
+#panel h2{font-size:30px;margin:6px 0 4px;line-height:1.25}
+#panel h3{font-size:15px;color:var(--sub);margin:20px 0 8px;border-bottom:1px solid #E3E7E3;padding-bottom:4px}
+.ind{font-size:19px;line-height:1.6}
+.sum{font-size:22px;font-weight:700;line-height:1.7}
+.sum .op{color:var(--merge);margin:0 4px}
+.herbs{display:flex;flex-wrap:wrap;gap:6px}
+.herb{padding:4px 10px;border-radius:14px;background:#F0F2EE;font-size:16px}
+.herb.add{background:#FBE3DC;color:#B8452F;font-weight:700}
+.row{margin:7px 0;line-height:1.6}
+.chip{display:inline-block;border:1px solid #C9D0CC;background:#fff;border-radius:8px;padding:2px 9px;margin:1px 2px;font-weight:700;cursor:pointer;font-size:17px}
+.chip:hover{border-color:#2F6FB0;color:#2F6FB0}
+.pill{display:inline-block;border-radius:999px;padding:2px 11px;font-size:15px;font-weight:700;white-space:nowrap}
+.mute{color:var(--sub);font-size:15px}
+.virt{display:inline-block;border:1px dashed #8E9A9C;border-radius:6px;padding:1px 7px;font-size:13px;color:var(--sub)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.btns button{border:1px solid #C9D0CC;background:#fff;border-radius:8px;padding:8px 12px}
+/* hub bar */
+.hubbar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #E1E5E1;background:#F6F7F4;flex:none}
+.hubbar button{border:2px solid;border-radius:9px;padding:5px 11px;font-weight:700;font-size:16px;background:#fff;white-space:nowrap}
+.hubbar button[aria-pressed=true]{color:#fff!important}
+.hubbar .lab{font-size:14px;color:var(--sub);align-self:center;margin-right:4px;white-space:nowrap;flex:none}
+.hubbar{align-items:center}
+/* overview */
+#ovwrap{flex:1;min-height:0;position:relative}
+#ovsvg{width:100%;height:100%;display:block}
+.hn{cursor:pointer}
+.hn text.nm{font-size:34px;font-weight:700}
+.hn text.ct{font-size:17px;fill:#5B676A}
+.lk{fill:none;stroke-linecap:round}
+.blab{cursor:pointer}
+.blab text{font-size:19px;font-weight:700;fill:#1F2A2C}
+.blab rect{fill:#fff;stroke:#D5DAD6}
+.blab:hover rect{stroke:#2F6FB0}
+.ovnote{position:absolute;left:14px;bottom:12px;font-size:15px;color:var(--sub);background:#fffd;padding:6px 10px;border-radius:8px}
+.ctrl{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;z-index:5}
+.ctrl button{min-width:46px;height:44px;border-radius:10px;border:1px solid #C9D0CC;background:#fffe;font-weight:700;padding:0 12px}
+/* page */
+#pgbox{flex:1;min-height:0;position:relative;display:flex}
+#pgwrap{flex:1;min-height:0;overflow:auto;position:relative;background:#fff;padding:12px}
+#pgsvg{display:block;margin:0 auto}
+.pn{cursor:pointer}
+.pn text.nm{font-size:25px;font-weight:700;fill:#1F2A2C}
+.pn text.ix{font-size:15px;fill:#5B676A}
+.pn text.eq{font-size:15px;font-weight:700;fill:#B8661B}
+.pn text.pw{font-size:15px;font-weight:700}
+.pn rect.hit{fill:transparent}
+.pn:hover rect.hit{fill:#2F6FB00D}
+.pn.sel rect.hit{fill:#2F6FB01A;stroke:#2F6FB0;stroke-width:2.5}
+.pn.ext text.nm{fill:#47555A}
+.pn.virtual text.nm{fill:#7A8688}
+.pn rect.box{stroke-width:3}
+.cn{fill:none;stroke:#8E9A9C;stroke-width:2.4}
+.cn.r{stroke-dasharray:3 6;stroke:#B5BEBC}
+.cn.m{stroke:var(--merge);stroke-width:3}
+.pgtitle{font-size:30px;font-weight:700}
+.pgsub{font-size:16px;fill:#5B676A}
+
+/* ---- v6：統合ネットワーク ---- */
+.hubbar .lab small{display:block;font-size:11px;font-weight:400}
+.hubbar .tools{margin-left:auto;display:flex;gap:6px;flex:none}
+.hubbar .tools button{border:1px solid #C9D0CC;color:var(--ink);font-weight:700;background:#fff}
+.hubbar .tools button[aria-pressed=true]{background:#2F4F5A;color:#fff;border-color:#2F4F5A}
+#pgbox{flex:1;min-height:0;display:flex}
+#mapwrap{flex:1;min-width:0;position:relative;overflow:hidden;background:#F1F3EF}
+#wsvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#wsvg.grab{cursor:grabbing}
+.isl{stroke-width:70;stroke-linejoin:round;opacity:0;transition:opacity .45s;pointer-events:none}
+.il{font-size:58px;font-weight:700;opacity:.95;transition:opacity .45s;pointer-events:none;paint-order:stroke;stroke:#F1F3EF;stroke-width:14px;stroke-linejoin:round}
+#wsvg:not(.far) .il{opacity:0}
+.ed{fill:none;stroke:#98A3A1;stroke-width:2;vector-effect:non-scaling-stroke;transition:opacity .45s,stroke-width .3s}
+.ed.kc{stroke:#D9822B;stroke-width:2.4}
+.ed.kr,.ed.kx{stroke-dasharray:3 6;stroke:#AEB8B6}
+.plus circle{fill:#fff;stroke:#D9822B;stroke-width:3}
+.plus text{font-size:20px;font-weight:700;fill:#D9822B}
+.plus{transition:opacity .45s}
+.rl2{fill:none;stroke:#7E8C89;stroke-width:1.6;stroke-dasharray:2 7;stroke-linecap:round;vector-effect:non-scaling-stroke;display:none}
+#wsvg.showrel .rl2{display:inline}
+.nd{cursor:pointer;transition:opacity .45s}
+.nd .box{stroke-width:2.5}
+.nd.hub .box{stroke-width:4}
+.nd .nm{font-weight:700;fill:#1F2A2C}
+.nd .pw{font-size:14px;font-weight:700}
+.nd .sub{font-size:14px;fill:#5B676A}
+.nd .sub.eq{fill:#B8661B;font-weight:700}
+.nd.virt .nm{fill:#7A8688}
+#wsvg.far .nd .sub{display:none}
+.nd.hov .box{stroke:#2F6FB0;stroke-width:4}
+.nd.sel .box{stroke:#2F6FB0;stroke-width:6}
+.nd.herb .box{fill:#FFE9A6;stroke:#D9A400;stroke-width:5}
+/* 3段階：この系統＝濃い／ページに出る他系統＝やや薄い／その他＝ごく薄い */
+#wsvg.focus .nd{opacity:.13}
+#wsvg.focus .nd.mem{opacity:1}
+#wsvg.focus .nd.fx{opacity:.58}
+#wsvg.focus .nd.fx .box{stroke-dasharray:6 4}
+#wsvg.focus .nd.herb,#wsvg.focus .nd.sel,#wsvg.focus .nd.hov{opacity:1}
+#wsvg.focus .ed,#wsvg.focus .plus,#wsvg.focus .rl2{opacity:.1}
+#wsvg.focus .ed.on,#wsvg.focus .plus.on,#wsvg.focus .rl2.on{opacity:1}
+#wsvg.focus .ed.on{stroke-width:3;stroke:#5B676A}
+#wsvg.focus .ed.on.kc{stroke:#D9822B;stroke-width:3.5}
+#wsvg.focus .ed.on.kr,#wsvg.focus .ed.on.kx{stroke:#8E9A9C}
+#wsvg.focus .isl.cur{opacity:.55}
+#wsvg.focus .il{opacity:.2}#wsvg.focus .il.cur{opacity:1}
+#wsvg.focus:not(.far) .il{opacity:0}
+.ed.hot{opacity:1!important;stroke-width:5!important}
+.plus.hot{opacity:1!important}
+.pulse{fill:none;stroke:#2F6FB0;stroke-width:6;pointer-events:none;animation:pulse 1.1s ease-out 2}
+@keyframes pulse{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.45)}}
+#finfo{position:absolute;left:12px;top:10px;right:12px;z-index:4;pointer-events:none;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px;
+  background:#fffffff0;border:1px solid #DADFDB;border-radius:10px;padding:7px 12px;box-shadow:0 2px 8px rgba(30,40,40,.08);width:max-content;max-width:calc(100% - 24px)}
+#finfo b{font-size:19px}
+#finfo .cnt{color:var(--sub);font-weight:700}
+#finfo .lg{display:inline-flex;align-items:center;gap:6px;color:#3D484B}
+.sw{display:inline-block;width:26px;height:16px;border-radius:5px;background:#fff;border:3px solid #8E9A9C}
+.sw.fx{opacity:.6;border-style:dashed}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:60px;height:92px;border-radius:14px;border:1px solid #C9D0CC;background:#fffffff2;
+  font-size:34px;font-weight:700;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 2px 10px rgba(30,40,40,.12)}
+.arrow small{font-size:11px;font-weight:700;color:var(--sub);writing-mode:vertical-rl;max-height:4.5em;overflow:hidden}
+.arrow:hover{border-color:#2F6FB0;color:#2F6FB0}
+#anav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:none;gap:8px;align-items:center}
+#mapwrap.fz #anav{display:flex}
+#anav button{height:46px;min-width:56px;border-radius:23px;border:1px solid #C9D0CC;background:#fffffff2;font-size:22px;font-weight:700;box-shadow:0 2px 10px rgba(30,40,40,.14);padding:0 14px}
+#anav #aback{min-width:46px;width:46px;padding:0;font-size:24px}
+#anav button:hover{border-color:#2F6FB0;color:#2F6FB0}
+#zmode,#zall{display:none}#mapwrap.m3 #zmode,#mapwrap.m3 #zall{display:inline-block}#zmode[aria-pressed=true],#zall[aria-pressed=true]{background:#2F6FB0;color:#fff}
+#ptog{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:6;display:none;width:30px;height:84px;border:1px solid #C9D0CC;border-right:0;border-radius:14px 0 0 14px;background:#fffffff2;font-size:22px;font-weight:700;box-shadow:-2px 2px 10px rgba(30,40,40,.12)}
+#mapwrap.hascur #ptog{display:block}
+#ptog:hover{color:#2F6FB0;border-color:#2F6FB0}
+#panel.on.off{width:0;border-left-width:0;overflow:hidden}
+@media (max-width:820px){#panel.on.off{transform:translateY(105%)}#anav{bottom:auto;top:8px}#ptog{top:8px;right:8px;transform:none;width:44px;height:36px;border:1px solid #C9D0CC;border-radius:10px}}
+.maphint{position:absolute;left:12px;bottom:12px;font-size:14px;color:var(--sub);background:#fffd;padding:6px 10px;border-radius:8px;max-width:640px;z-index:4}
+#mapwrap.narrow .maphint{display:none}
+#c3{position:absolute;inset:0;display:none;cursor:grab}
+#mapwrap.m3 #c3{display:block}#mapwrap.m3 #wsvg{display:none}
+#hint3{display:none}#mapwrap.m3 #hint3{display:block}#mapwrap.m3 #hint2{display:none}
+#mapwrap.m3.fz #hint3{display:none}
+#mapwrap.m3{background:radial-gradient(ellipse at 45% 35%,#FFFFFF,#E7ECE8)}
+#mapwrap .ctrl{z-index:5}
+/* ---- 分類案①の表 ---- */
+#tbpane{width:600px;flex:none;display:none;position:relative;border-left:1px solid var(--rule);background:#fff;flex-direction:column;min-width:320px;max-width:75%}
+#tbpane.on{display:flex}
+#tbgrip{position:absolute;left:-5px;top:0;bottom:0;width:10px;cursor:col-resize;z-index:6}
+#tbgrip:hover{background:#2F6FB033}
+.tbhead{padding:10px 14px 8px;border-bottom:1px solid var(--rule);background:#FBFCFA;flex:none}
+.tbhead h2{font-size:20px;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tbhead h2 .gid{display:inline-block;min-width:30px;text-align:center;border-radius:7px;color:#fff;padding:1px 6px}
+.tbhead .meta{font-size:14px;color:var(--sub);line-height:1.6}
+.tbhead .meta i{font-style:normal;display:inline-block;margin:1px 3px 1px 0;padding:0 6px;border-radius:4px;background:#ffd54a;color:#1F2A2C;font-weight:700}
+.tbhead .hl{margin-top:6px;font-size:14px;background:#FFF3C4;border-radius:8px;padding:4px 8px;display:none}
+.tbhead .hl.on{display:block}
+.tbhead .hl button{border:0;background:#fff;border-radius:50%;width:24px;height:24px;margin-left:6px}
+.tbscroll{flex:1;min-height:0;overflow:auto;transition:opacity .18s}
+.tbscroll.fade{opacity:0}
+#tb{border-collapse:separate;border-spacing:0;font-size:14px}
+#tb th{position:sticky;top:0;z-index:2;font-size:12px;font-weight:400;padding:4px 3px;min-width:2.5em;background:#fafafa;border-bottom:1px solid #bbb;cursor:pointer;line-height:1.25;white-space:nowrap}
+#tb th small{display:block;color:#7A8688}
+#tb th.k{background:#ffd54a;font-weight:700}
+#tb th.hh{outline:3px solid #D9A400;outline-offset:-3px}
+#tb th.n,#tb td.n{position:sticky;left:0;z-index:1;background:#fff;text-align:left}
+#tb th.n{z-index:3;background:#fafafa;cursor:default}
+#tb td{text-align:center;border-bottom:1px solid #e3e3e3;padding:5px 5px;vertical-align:middle}
+#tb td.k{background:#fff3c4}
+#tb td.hh{background:#FFE08A}
+#tb td.n{font-weight:700;font-size:15px;white-space:nowrap;padding-left:10px;padding-right:10px}
+#tb td.r{text-align:left;color:#666;font-size:12px;min-width:7em}
+#tb td.m{color:#555;white-space:nowrap;font-size:12px}
+#tb th.r,#tb th.m{cursor:default}
+#tb tr.row{cursor:pointer}
+#tb tr.row:hover td,#tb tr.row.hov td{background-color:#EAF1F8}
+#tb tr.row.hov td.n,#tb tr.row:hover td.n{background:#EAF1F8}
+#tb tr.row.sel td{background:#D6E5F4}
+#tb tr.row.sel td.n{background:#D6E5F4;box-shadow:inset 4px 0 0 #2F6FB0}
+.tbnote{font-size:12px;color:var(--sub);padding:8px 14px 14px;line-height:1.5}
+@media (max-width:820px){
+  header{padding:8px 10px;gap:8px} h1{font-size:17px}
+  .search{margin-left:0;width:100%}.search input{width:100%}
+  .hubbar{flex-wrap:nowrap;overflow-x:auto}
+  .hubbar .tools{margin-left:8px}
+  #panel{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:48%;border-left:0;border-top:1px solid #CCD;border-radius:16px 16px 0 0;z-index:20;box-shadow:0 -4px 18px rgba(0,0,0,.12)}
+  #tbpane>#panel.on{max-height:55%}
+  #finfo{left:6px;top:6px;font-size:13px;padding:5px 8px}#finfo b{font-size:16px}
+  .arrow{width:42px;height:64px;font-size:26px}.arrow small{display:none}
+  .maphint{display:none}
+  #pgbox{flex-direction:column}
+  #tbpane{width:auto!important;max-width:none;border-left:0;border-top:1px solid var(--rule);height:45%}
+  #tbgrip{display:none}
+}
+#finfo,.maphint{display:none!important}
+#wsvg.overall .nd:not(.hub){opacity:.2}
+#wsvg.overall .il{transform:translateY(-32px)}
+#wsvg.overall .ed,#wsvg.overall .plus,#wsvg.overall .rl2{opacity:.22}
+@media (min-width:821px){
+  header{padding:6px 16px}
+  #nw.on{flex-direction:row}
+  .hubbar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:5px;width:152px;padding:10px 8px;overflow-y:auto;border-bottom:0;border-right:1px solid #E1E5E1}
+  .hubbar .lab{display:none}
+  .hubbar button{width:100%;padding:4px 6px;font-size:15px}
+  .hubbar .tools{margin:8px 0 0;flex-direction:column;border-top:1px solid #DADFDB;padding-top:8px}
+  .hubbar .tools button{font-size:14px}
+  .arrow small{display:none}.arrow{width:44px;height:72px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#wsvg .isl{display:none}
+#wsvg.focus .il,#wsvg.focus .il.cur{opacity:0}
+#wsvg.overall .nd:not(.hub){opacity:.2}
+#wsvg.overall .ed,#wsvg.overall .plus,#wsvg.overall .rl2{opacity:.22}
+#wsvg.overall .il{transform:translateY(-32px)}
+.nd{transform-box:fill-box;transform-origin:center}
+.hubbar .back{display:none;background:#2F4F5A!important;color:#fff!important;border-color:#2F4F5A!important}
+.hubbar.hasf .back{display:block}
+/* 生薬構成比較表（右側） */
+.cmpbox .meta{font-size:13px;color:var(--sub);line-height:1.6;margin:0 0 8px}
+.cmpbox .meta i{font-style:normal;display:inline-block;margin:1px 3px 1px 0;padding:0 6px;border-radius:4px;background:#ffd54a;color:#1F2A2C;font-weight:700}
+.cmpw{overflow:auto;max-height:62vh;border:1px solid #E3E7E3;border-radius:8px}
+#tb{border-collapse:separate;border-spacing:0;font-size:13px}
+#tb th{position:sticky;top:0;z-index:2;font-size:12px;font-weight:400;padding:4px 3px;min-width:2.2em;background:#fafafa;border-bottom:1px solid #bbb;cursor:pointer;line-height:1.25;white-space:nowrap}
+#tb th.n{left:0;z-index:4;cursor:default}
+#tb td{text-align:center;border-bottom:1px solid #e3e3e3;padding:4px 4px;background:#fff}
+#tb td.n{position:sticky;left:0;z-index:1;text-align:left;font-weight:700;font-size:14px;white-space:nowrap;padding:4px 9px;background:#fff}
+#tb td.r{text-align:left;color:#666;font-size:12px;min-width:8em;max-width:14em}
+#tb td.m{color:#555;white-space:nowrap;font-size:12px}
+#tb th.r,#tb th.m{cursor:default}
+#tb th.k{background:#ffd54a;font-weight:700}
+#tb td.k{background:#fff8da}
+#tb th.k,#tb td.k{border-left:2px solid var(--kc);border-right:2px solid var(--kc)}
+#tb th.k{border-top:2px solid var(--kc)}
+#tb tr.last td.k{border-bottom:2px solid var(--kc)}
+#tb th.hh{outline:3px solid #D9A400;outline-offset:-3px}
+#tb td.hh{background:#FFE08A}
+#tb td.r .hx{background:#FFE08A}
+#tb .vm{font-size:11px;color:var(--sub);font-weight:400}
+#tb tr.dv td{background:#EEF1EE;font-size:12px;color:var(--sub);text-align:left;padding:3px 9px}
+#tb tr.dv td.k{background:#EEF1EE}
+#tb tr.row{cursor:pointer}
+#tb tr.row:hover td,#tb tr.row.hov td{background-color:#EAF1F8}
+#tb tr.row.sel td{background-color:#EEF5FC;box-shadow:inset 0 3px 0 #2F6FB0,inset 0 -3px 0 #2F6FB0}
+#tb tr.row.sel td:first-child{box-shadow:inset 0 3px 0 #2F6FB0,inset 0 -3px 0 #2F6FB0,inset 3px 0 0 #2F6FB0}
+#tb tr.row.sel td:last-child{box-shadow:inset 0 3px 0 #2F6FB0,inset 0 -3px 0 #2F6FB0,inset -3px 0 0 #2F6FB0}
+@media (max-width:820px){#panel{width:auto;transform:translateY(105%);transition:transform .38s cubic-bezier(.4,0,.2,1)}#panel.on{width:auto;transform:none}#pin{width:auto}}
+@media (min-width:821px){.hubbar .tools{border-top:1px solid #DADFDB;padding-top:8px}}
+/* 右欄の文字サイズ統一: 見出し26 / 本文16 / 補足14 */
+#pin{padding:20px 22px 44px;font-size:16px;line-height:1.65}
+#panel h2{font-size:26px;margin:8px 0 2px}
+#panel h3{font-size:15px;font-weight:700;color:var(--sub);margin:22px 0 9px}
+#panel .ind{font-size:17px;line-height:1.6}
+#panel .sum{font-size:17px;line-height:1.7}
+#panel .chip{font-size:16px;padding:2px 9px}
+#panel .herb{font-size:16px;padding:3px 10px}
+#panel .pill{font-size:14px;padding:2px 10px}
+#panel .mute,#panel .row{font-size:14px}
+#panel .row .chip{font-size:16px}
+#panel .cmpbox{font-size:14px;line-height:1.55}
+#panel #tb{font-size:14px}
+#panel #tb th{font-size:13px}
+#panel #tb td.n{font-size:14px}
+#panel #tb td.r,#panel #tb td.m{font-size:13px}
+/* ---- v17：証で絞る ---- */
+#nw{position:relative}
+#flpane{display:none;position:absolute;left:8px;top:60px;width:320px;max-height:calc(100% - 68px);flex-direction:column;background:#fff;border:2px solid #2F4F5A;border-radius:0 10px 12px 12px;box-shadow:0 10px 30px rgba(30,40,40,.24);z-index:19;overflow:hidden;font-size:15px;transform-origin:top left}
+#flpane.on{display:flex;animation:fldrop .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes fldrop{from{opacity:0;transform:translateY(-10px) scaleY(.94)}to{opacity:1;transform:none}}
+.flhd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--rule);background:#FBFCFA;flex:none}
+.flhd b{font-size:18px;white-space:nowrap}
+.flhd .flmini{display:none;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.flhd button{border:1px solid #C9D0CC;background:#fff;border-radius:8px;padding:3px 10px;font-size:14px;flex:none}
+.flhd .flmn{margin-left:auto}
+.flhd .flx{width:32px;height:32px;padding:0;border-radius:50%;font-size:18px;background:#EEF0ED;border:0;margin-left:auto}
+.flhd .flmn+.flx{margin-left:0}
+.flbd{flex:1;min-height:0;overflow:auto;padding:12px 12px 20px}
+.flg{display:flex;gap:8px;align-items:flex-start;margin:0 0 9px}
+.fll{width:44px;flex:none;font-weight:700;color:var(--sub);font-size:14px;padding-top:5px;line-height:1.2}
+.fll small{display:block;font-size:10px;font-weight:400}
+.flbs{display:flex;flex-wrap:wrap;gap:6px}
+.flbs button{border:1px solid #C9D0CC;background:#fff;border-radius:8px;padding:5px 10px;font-size:15px;font-weight:700;position:relative}
+.flbs button:hover{border-color:#2F6FB0}
+.flbs button[aria-pressed=true]{background:#2F4F5A;border-color:#2F4F5A;color:#fff}
+.flbs button.sug{border:2px dashed #D9822B;padding:4px 9px}
+.flbs button.sug i{position:absolute;top:-10px;right:-8px;font-style:normal;font-size:10px;background:#D9822B;color:#fff;border-radius:6px;padding:0 4px;line-height:15px;white-space:nowrap}
+.flsug{font-size:13px;line-height:1.5;background:#FDF1E4;border-radius:8px;padding:6px 9px;margin:10px 0 6px;color:#7A4A14}
+.flsug.mute{background:#F2F4F1;color:var(--sub)}
+.flst{font-size:14px;line-height:1.6;padding:8px 0 4px;border-top:1px solid #E3E7E3;margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.flst .flclr{margin-left:auto;border:1px solid #C9D0CC;background:#fff;border-radius:8px;padding:3px 10px;font-size:13px}
+.fllist{list-style:none;margin:4px 0 0;padding:0}
+.fllist li{display:flex;align-items:center;gap:6px;padding:6px;border-radius:7px;cursor:pointer;border-bottom:1px solid #EEF0ED}
+.fllist li:hover,.fllist li:focus-visible{background:#EAF1F8}
+.fllist li .nm{font-weight:700;font-size:15px;flex:1;min-width:0}
+.fllist li .sc{font-size:13px;font-weight:700;color:#2F4F5A;white-space:nowrap}
+.fllist li .sc em{font-style:normal;color:#B23A3A;margin-left:3px;font-size:11px}
+.fllist li .sy{font-size:11px;color:#fff;border-radius:5px;padding:1px 5px;white-space:nowrap;max-width:7.5em;overflow:hidden;text-overflow:ellipsis}
+.fllist li .dr{font-size:10px;color:var(--sub);border:1px dashed #A8B2B0;border-radius:5px;padding:0 4px;white-space:nowrap}
+.fllist li.full{background:#EEF6EA;border-bottom-color:#DCEBD5}
+.fllist li.full .nm::before{content:'●';color:#3E8E3A;font-size:11px;margin-right:4px;vertical-align:2px}
+.fllist li.near{opacity:.5;filter:grayscale(.7)}
+.fllist li.far{opacity:.22;filter:grayscale(1)}
+.flsc{font-size:13px;line-height:1.5;border-left:4px solid #A8B2B0;background:#F6F7F4;border-radius:0 6px 6px 0;padding:5px 8px;margin:0 0 10px}
+.flsc b{font-size:14px}
+.flsc .mute{display:block;font-size:11px}
+.fllist li.cur{background:#D6E5F4;opacity:1}
+.hubbar #hflt{display:flex;align-items:center;justify-content:center;gap:6px;background:#2F4F5A;color:#fff;border:2px solid #2F4F5A;border-radius:10px;font-weight:700;box-shadow:0 2px 6px rgba(30,40,40,.18);flex:none}
+.hubbar #hflt svg{width:16px;height:16px;flex:none}
+.hubbar #hflt .chev{font-size:11px;transition:transform .2s}
+.hubbar #hflt:hover{background:#3B6270;border-color:#3B6270}
+.hubbar #hflt[aria-pressed=true]{background:#fff;color:#2F4F5A!important;box-shadow:none;border-radius:10px 10px 0 0;position:relative;z-index:20}
+.hubbar #hflt[aria-pressed=true] .chev{transform:rotate(180deg)}
+.hubbar #hflt.has::after{content:attr(data-k);margin-left:2px;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#D9822B;color:#fff;font-size:11px;text-align:center;padding:0 4px}
+.hubbar #hflt.has.zero::after{background:#9AA3A1}
+.hubbar .flsep{flex:none;align-self:stretch;background:#DADFDB}
+@media (min-width:821px){.hubbar #hflt{font-size:16px;padding:7px 6px}.hubbar .flsep{height:1px;margin:3px 0 4px}}
+/* 地図での3段階（濃い・中くらい・薄い） */
+#mapwrap #wsvg.filter .nd{opacity:.07;filter:grayscale(1)}
+#mapwrap #wsvg.filter .nd.fl-near{opacity:.32;filter:grayscale(.85)}
+#mapwrap #wsvg.filter .nd.fl-full{opacity:1;filter:none}
+#mapwrap #wsvg.filter .nd.fl-full .box{stroke-width:6}
+#mapwrap #wsvg.filter .nd.sel,#mapwrap #wsvg.filter .nd.hov{filter:none}
+#mapwrap #wsvg.filter .nd.sel,#mapwrap #wsvg.filter .nd.hov,#mapwrap #wsvg.filter .nd.herb{opacity:1}
+#mapwrap #wsvg.filter .nd.sel .box{stroke-width:6}
+#mapwrap #wsvg.filter .ed,#mapwrap #wsvg.filter .plus,#mapwrap #wsvg.filter .rl2{opacity:.06}
+#mapwrap #wsvg.filter .ed.hot,#mapwrap #wsvg.filter .plus.hot{opacity:1}
+@media (max-width:820px){
+  #flpane{right:6px;width:auto;border-radius:0 10px 12px 12px}
+  .hubbar #hflt,.hubbar #hflt[aria-pressed=true]{position:sticky;left:0;z-index:20;padding:5px 10px}
+  .hubbar .flsep{width:1px;margin:0 2px}
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="漢方148">
+<meta name="theme-color" content="#2F6B4F">
+</head>
+<body>
+<header>
+  <h1>保険収載148処方 成り立ち関係図</h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-v="ov" aria-selected="true">全体図</button>
+    <button role="tab" data-v="nw" aria-selected="false">148処方のつながり</button>
+    <button role="tab" data-v="d3" aria-selected="false">3D</button>
+  </div>
+  <div class="search"><input id="q" list="names" placeholder="処方名で探す（例：温清飲）" aria-label="処方名で探す"><datalist id="names"></datalist></div>
+</header>
+<main>
+  <section class="view on" id="ov">
+    <div id="ovwrap"><svg id="ovsvg" role="img" aria-label="18の基本処方と、そのあいだを結ぶ合方・加減"></svg>
+      <div class="ovnote">四角＝基本処方　オレンジ線＝合方　灰色線＝加減　点線＝共通生薬</div>
+      <div class="ctrl"><button id="ovplay">再生</button></div></div>
+  </section>
+  <section class="view" id="nw">
+    <div class="hubbar" id="hubbar"></div>
+    <aside id="flpane" aria-label="証で絞る"></aside>
+    <div id="pgbox">
+      <div id="mapwrap">
+        <svg id="wsvg" role="img" aria-label="148処方すべてと、18の基本処方ページにあるつながりを1枚にまとめた図"></svg>
+        <canvas id="c3" aria-label="148処方を証（虚実・寒熱・表裏）の空間に置いた3D図。ドラッグで回転、ホイールで拡大"></canvas>
+        <div id="finfo"></div>
+        <div id="anav"><button id="aprev" aria-label="前の基本処方へ">＜</button><button id="aback" aria-label="全体表示へ戻る" title="全体表示へ戻る">○</button><button id="anext" aria-label="次の基本処方へ">＞</button></div>
+        <button id="ptog" aria-label="処方説明の表示・収納">＞</button>
+        <div class="maphint" id="hint3">3D：点＝処方の位置、処方名は外側に並べています（文字の大きさは空きに合わせて自動調整）。横＝虚実（右ほど実）、縦＝寒熱（上ほど熱を冷ます処方）、手前＝表。証の位置は構成生薬からの概算です。基本処方を選ぶと、重なりの少ない向きへ回り込みます。ドラッグで回転、Shift＋ドラッグで移動、ホイールで拡大</div>
+        <div class="maphint" id="hint2">濃い枠＝選んだ系統の処方、薄い点線枠＝そのページに出てくる他系統の処方。オレンジ線と＋＝合方。← → キーでも切り替え。ドラッグで移動、ホイール・ピンチで拡大縮小</div>
+        <div class="ctrl"><button id="zout" aria-label="縮小">−</button><button id="zfit" title="選んだページの処方が全部入る大きさに戻す">戻る</button><button id="zall" aria-pressed="false" title="全148処方の名前を小さな文字で表示／非表示">全処方名</button><button id="zmode" aria-pressed="false" title="ドラッグで画面を動かす／回すを切り替え">動かす</button><button id="zin" aria-label="拡大">＋</button></div>
+      </div>
+    </div>
+  </section>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+<script>
+{
+const D={"F":{"桂枝湯":{"name":"桂枝湯","sys":"A","tag":"解表","ind":"虚弱者のかぜ初期・自然に汗ばむ","herbs":["桂皮","芍薬","大棗","甘草","生姜"],"virtual":false},"桂枝加葛根湯":{"name":"桂枝加葛根湯","sys":"A","tag":"解表","ind":"汗ばむかぜ＋首筋のこわばり","herbs":["桂皮","芍薬","大棗","甘草","生姜","葛根"],"virtual":false},"桂枝加黄耆湯":{"name":"桂枝加黄耆湯","sys":"A","tag":"補気固表","ind":"寝汗・あせも","herbs":["桂皮","芍薬","大棗","甘草","生姜","黄耆"],"virtual":false},"桂枝加厚朴杏仁湯":{"name":"桂枝加厚朴杏仁湯","sys":"A","tag":"止咳","ind":"虚弱者のかぜの咳・喘鳴","herbs":["桂皮","芍薬","大棗","甘草","生姜","厚朴","杏仁"],"virtual":false},"桂枝加竜骨牡蛎湯":{"name":"桂枝加竜骨牡蛎湯","sys":"A","tag":"安神","ind":"神経過敏・夜泣き・夜尿","herbs":["桂皮","芍薬","大棗","甘草","生姜","竜骨","牡蛎"],"virtual":false},"桂枝加朮附湯":{"name":"桂枝加朮附湯","sys":"A","tag":"温経止痛","ind":"冷えで悪化する関節痛・神経痛","herbs":["桂皮","芍薬","大棗","甘草","生姜","朮","附子"],"virtual":false},"桂枝加苓朮附湯":{"name":"桂枝加苓朮附湯","sys":"A","tag":"温経止痛","ind":"関節痛＋むくみ・冷え","herbs":["桂皮","芍薬","大棗","甘草","生姜","朮","附子","茯苓"],"virtual":false},"桂枝加芍薬湯":{"name":"桂枝加芍薬湯","sys":"A","tag":"緩急止痛","ind":"腹部膨満・しぶり腹・腹痛","herbs":["桂皮","芍薬","大棗","甘草","生姜"],"virtual":false},"桂枝加芍薬大黄湯":{"name":"桂枝加芍薬大黄湯","sys":"A","tag":"瀉下","ind":"腹痛を伴う便秘・しぶり腹","herbs":["桂皮","芍薬","大棗","甘草","生姜","大黄"],"virtual":false},"小建中湯":{"name":"小建中湯","sys":"A","tag":"補虚建中","ind":"虚弱児の腹痛・夜尿・疲れやすさ","herbs":["桂皮","芍薬","大棗","甘草","生姜","膠飴"],"virtual":false},"黄耆建中湯":{"name":"黄耆建中湯","sys":"A","tag":"補気","ind":"虚弱・寝汗・化膿しやすい皮膚","herbs":["桂皮","芍薬","大棗","甘草","生姜","膠飴","黄耆"],"virtual":false},"当帰建中湯":{"name":"当帰建中湯","sys":"A","tag":"補血止痛","ind":"月経痛・下腹部痛（虚証）","herbs":["桂皮","芍薬","大棗","甘草","生姜","当帰"],"virtual":false},"桂麻各半湯":{"name":"桂麻各半湯","sys":"A","tag":"解表","ind":"かぜ・かゆみ（軽い発汗）","herbs":["桂皮","芍薬","大棗","甘草","生姜","麻黄","杏仁"],"virtual":false},"桂芍知母湯":{"name":"桂芍知母湯","sys":"A","tag":"去風湿","ind":"関節の腫れ・変形を伴う痛み","herbs":["桂皮","芍薬","甘草","生姜","知母","防風","麻黄","朮","附子"],"virtual":false},"当帰四逆加呉茱萸生姜湯":{"name":"当帰四逆加呉茱萸生姜湯","sys":"A","tag":"温経散寒","ind":"しもやけ・手足の冷え・冷えの腹痛","herbs":["桂皮","芍薬","大棗","甘草","生姜","当帰","細辛","木通","呉茱萸"],"virtual":false},"黄芩湯":{"name":"黄芩湯","sys":"A","tag":"清熱","ind":"熱性の下痢・腹痛","herbs":["黄芩","芍薬","甘草","大棗"],"virtual":false},"麻黄湯":{"name":"麻黄湯","sys":"B","tag":"解表","ind":"悪寒・発熱・節々の痛み（汗なし）","herbs":["麻黄","杏仁","桂皮","甘草"],"virtual":false},"葛根湯":{"name":"葛根湯","sys":"B","tag":"解表","ind":"かぜ初期・肩こり（汗なし）","herbs":["葛根","麻黄","大棗","桂皮","芍薬","甘草","生姜"],"virtual":false},"葛根湯加川芎辛夷":{"name":"葛根湯加川芎辛夷","sys":"B","tag":"通鼻","ind":"鼻閉・副鼻腔炎","herbs":["葛根","麻黄","大棗","桂皮","芍薬","甘草","生姜","川芎","辛夷"],"virtual":false},"葛根加朮附湯":{"name":"葛根加朮附湯","sys":"B","tag":"温経止痛","ind":"冷えを伴う肩こり・神経痛","herbs":["葛根","麻黄","大棗","桂皮","芍薬","甘草","生姜","朮","附子"],"virtual":false},"升麻葛根湯":{"name":"升麻葛根湯","sys":"B","tag":"解表","ind":"かぜ初期・麻疹・皮膚炎","herbs":["葛根","芍薬","升麻","甘草","生姜"],"virtual":false},"麻杏甘石湯":{"name":"麻杏甘石湯","sys":"B","tag":"清肺平喘","ind":"熱感のある咳・喘鳴","herbs":["麻黄","杏仁","甘草","石膏"],"virtual":false},"五虎湯":{"name":"五虎湯","sys":"B","tag":"清肺平喘","ind":"小児の咳・気管支喘息","herbs":["麻黄","杏仁","甘草","石膏","桑白皮"],"virtual":false},"麻杏薏甘湯":{"name":"麻杏薏甘湯","sys":"B","tag":"去湿","ind":"関節痛・筋肉痛・いぼ","herbs":["麻黄","杏仁","甘草","薏苡仁"],"virtual":false},"薏苡仁湯":{"name":"薏苡仁湯","sys":"B","tag":"去湿止痛","ind":"関節の腫れと痛み（亜急性）","herbs":["麻黄","桂皮","甘草","薏苡仁","朮","当帰","芍薬"],"virtual":false},"神秘湯":{"name":"神秘湯","sys":"B","tag":"平喘","ind":"小児喘息・気管支炎（痰が少ない）","herbs":["麻黄","杏仁","甘草","厚朴","陳皮","柴胡","蘇葉"],"virtual":false},"越婢湯":{"name":"越婢湯","sys":"B","tag":"清熱利水","ind":"（保険外）越婢加朮湯の元","herbs":["麻黄","石膏","生姜","大棗","甘草"],"virtual":true},"越婢加朮湯":{"name":"越婢加朮湯","sys":"B","tag":"清熱利水","ind":"浮腫・関節炎・湿疹（熱感）","herbs":["麻黄","石膏","生姜","大棗","甘草","朮"],"virtual":false},"小青竜湯":{"name":"小青竜湯","sys":"B","tag":"温肺化飲","ind":"水様鼻汁・くしゃみ・薄い痰の咳","herbs":["麻黄","桂皮","芍薬","甘草","乾姜","細辛","五味子","半夏"],"virtual":false},"苓甘姜味辛夏仁湯":{"name":"苓甘姜味辛夏仁湯","sys":"B","tag":"温肺化飲","ind":"麻黄が使えない人の鼻炎・咳","herbs":["茯苓","甘草","乾姜","五味子","細辛","半夏","杏仁"],"virtual":false},"麻黄附子細辛湯":{"name":"麻黄附子細辛湯","sys":"B","tag":"温経解表","ind":"悪寒の強いかぜ・高齢者のかぜ","herbs":["麻黄","附子","細辛"],"virtual":false},"小柴胡湯":{"name":"小柴胡湯","sys":"C","tag":"和解","ind":"長引くかぜ・食欲不振・口の苦み","herbs":["柴胡","半夏","黄芩","大棗","人参","甘草","生姜"],"virtual":false},"小柴胡湯加桔梗石膏":{"name":"小柴胡湯加桔梗石膏","sys":"C","tag":"清熱利咽","ind":"扁桃炎・咽頭痛","herbs":["柴胡","半夏","黄芩","大棗","人参","甘草","生姜","桔梗","石膏"],"virtual":false},"柴胡桂枝湯":{"name":"柴胡桂枝湯","sys":"C","tag":"和解解表","ind":"かぜ中期・腹痛・胃腸炎","herbs":["柴胡","半夏","黄芩","大棗","人参","甘草","生姜","桂皮","芍薬"],"virtual":false},"柴陥湯":{"name":"柴陥湯","sys":"C","tag":"清熱化痰","ind":"胸の痛みを伴う咳","herbs":["柴胡","半夏","黄芩","大棗","人参","甘草","生姜","黄連","栝楼仁"],"virtual":false},"柴朴湯":{"name":"柴朴湯","sys":"C","tag":"理気化痰","ind":"気管支喘息・のどの異物感","herbs":["柴胡","半夏","黄芩","大棗","人参","甘草","生姜","茯苓","厚朴","蘇葉"],"virtual":false},"柴苓湯":{"name":"柴苓湯","sys":"C","tag":"和解利水","ind":"嘔吐下痢・むくみ・腎炎","herbs":["柴胡","半夏","黄芩","大棗","人参","甘草","生姜","沢瀉","朮","猪苓","茯苓","桂皮"],"virtual":false},"柴胡加竜骨牡蛎湯":{"name":"柴胡加竜骨牡蛎湯","sys":"C","tag":"安神","ind":"不安・不眠・動悸（体力あり）","herbs":["柴胡","半夏","黄芩","大棗","人参","生姜","桂皮","茯苓","竜骨","牡蛎"],"virtual":false},"柴胡桂枝乾姜湯":{"name":"柴胡桂枝乾姜湯","sys":"C","tag":"和解安神","ind":"疲れ・寝汗・不眠（体力なし）","herbs":["柴胡","黄芩","甘草","桂皮","乾姜","栝楼根","牡蛎"],"virtual":false},"大柴胡湯":{"name":"大柴胡湯","sys":"C","tag":"和解瀉下","ind":"肥満・便秘・胸脇苦満（体力あり）","herbs":["柴胡","半夏","黄芩","大棗","生姜","芍薬","枳実","大黄"],"virtual":false},"大柴胡湯去大黄":{"name":"大柴胡湯去大黄","sys":"C","tag":"和解","ind":"便秘のない大柴胡湯証","herbs":["柴胡","半夏","黄芩","大棗","生姜","芍薬","枳実"],"virtual":false},"乙字湯":{"name":"乙字湯","sys":"C","tag":"清熱","ind":"痔・肛門の痛み・出血","herbs":["柴胡","黄芩","甘草","当帰","升麻","大黄"],"virtual":false},"四逆散":{"name":"四逆散","sys":"D","tag":"疏肝","ind":"ストレス性の腹痛・手足の冷え・イライラ","herbs":["柴胡","芍薬","枳実","甘草"],"virtual":false},"逍遙散":{"name":"逍遙散","sys":"D","tag":"疏肝健脾","ind":"（保険外）加味逍遙散の元","herbs":["柴胡","芍薬","当帰","朮","茯苓","甘草","生姜","薄荷"],"virtual":true},"加味逍遙散":{"name":"加味逍遙散","sys":"D","tag":"疏肝清熱","ind":"更年期・月経前の不定愁訴","herbs":["柴胡","芍薬","当帰","朮","茯苓","甘草","生姜","薄荷","牡丹皮","山梔子"],"virtual":false},"抑肝散":{"name":"抑肝散","sys":"D","tag":"平肝安神","ind":"夜泣き・かんしゃく・怒りっぽさ","herbs":["柴胡","当帰","朮","茯苓","甘草","川芎","釣藤鈎"],"virtual":false},"抑肝散加陳皮半夏":{"name":"抑肝散加陳皮半夏","sys":"D","tag":"平肝安神","ind":"胃腸の弱い人の神経症・不眠","herbs":["柴胡","当帰","朮","茯苓","甘草","川芎","釣藤鈎","陳皮","半夏"],"virtual":false},"酸棗仁湯":{"name":"酸棗仁湯","sys":"D","tag":"安神","ind":"疲れているのに眠れない","herbs":["酸棗仁","茯苓","川芎","知母","甘草"],"virtual":false},"半夏瀉心湯":{"name":"半夏瀉心湯","sys":"E","tag":"清熱和胃","ind":"みぞおちのつかえ・下痢・口内炎","herbs":["半夏","黄芩","乾姜","甘草","大棗","人参","黄連"],"virtual":false},"黄連湯":{"name":"黄連湯","sys":"E","tag":"清熱和胃","ind":"胃痛・嘔吐・急性胃炎","herbs":["半夏","甘草","大棗","人参","黄連","乾姜","桂皮"],"virtual":false},"黄連解毒湯":{"name":"黄連解毒湯","sys":"F","tag":"清熱","ind":"のぼせ・イライラ・出血・皮膚炎","herbs":["黄連","黄芩","黄柏","山梔子"],"virtual":false},"三黄瀉心湯":{"name":"三黄瀉心湯","sys":"F","tag":"清熱瀉下","ind":"のぼせ・便秘・鼻出血","herbs":["黄連","黄芩","大黄"],"virtual":false},"温清飲":{"name":"温清飲","sys":"F","tag":"清熱補血","ind":"乾燥して赤い湿疹・月経異常","herbs":["黄連","黄芩","黄柏","山梔子","地黄","芍薬","川芎","当帰"],"virtual":false},"柴胡清肝湯":{"name":"柴胡清肝湯","sys":"F","tag":"清熱","ind":"小児の慢性炎症（扁桃炎・湿疹）","herbs":["黄連","黄芩","黄柏","山梔子","地黄","芍薬","川芎","当帰","柴胡","栝楼根","甘草","桔梗","牛蒡子","薄荷","連翹"],"virtual":false},"荊芥連翹湯":{"name":"荊芥連翹湯","sys":"F","tag":"清熱","ind":"成人の慢性炎症（副鼻腔炎・にきび）","herbs":["黄連","黄芩","黄柏","山梔子","地黄","芍薬","川芎","当帰","桔梗","枳実","荊芥","柴胡","薄荷","白芷","防風","連翹","甘草"],"virtual":false},"竜胆瀉肝湯":{"name":"竜胆瀉肝湯","sys":"F","tag":"清熱利湿","ind":"下焦の熱証（排尿痛・陰部の炎症）","herbs":["地黄","当帰","木通","黄芩","車前子","沢瀉","甘草","山梔子","竜胆"],"virtual":false},"清上防風湯":{"name":"清上防風湯","sys":"F","tag":"清熱去風","ind":"顔の赤いにきび","herbs":["黄芩","桔梗","山梔子","川芎","防風","白芷","連翹","黄連","甘草","枳実","荊芥","薄荷"],"virtual":false},"梔子柏皮湯":{"name":"梔子柏皮湯","sys":"F","tag":"清熱利湿","ind":"黄疸・皮膚のかゆみ","herbs":["山梔子","黄柏","甘草"],"virtual":false},"茵蔯蒿湯":{"name":"茵蔯蒿湯","sys":"F","tag":"清熱利湿","ind":"黄疸・じんましん・口内炎（便秘）","herbs":["茵蔯蒿","山梔子","大黄"],"virtual":false},"三物黄芩湯":{"name":"三物黄芩湯","sys":"F","tag":"清熱涼血","ind":"手足のほてり・湿疹","herbs":["地黄","黄芩","苦参"],"virtual":false},"大黄甘草湯":{"name":"大黄甘草湯","sys":"G","tag":"瀉下","ind":"便秘","herbs":["大黄","甘草"],"virtual":false},"調胃承気湯":{"name":"調胃承気湯","sys":"G","tag":"瀉下","ind":"硬い便の便秘","herbs":["大黄","芒硝","甘草"],"virtual":false},"大承気湯":{"name":"大承気湯","sys":"G","tag":"瀉下","ind":"腹部膨満の強い便秘","herbs":["大黄","芒硝","厚朴","枳実"],"virtual":false},"麻子仁丸":{"name":"麻子仁丸","sys":"G","tag":"潤腸","ind":"高齢者・兎糞状の便秘","herbs":["麻子仁","大黄","枳実","杏仁","厚朴","芍薬"],"virtual":false},"潤腸湯":{"name":"潤腸湯","sys":"G","tag":"潤腸","ind":"乾燥した硬い便・高齢者の便秘","herbs":["地黄","当帰","黄芩","枳実","杏仁","厚朴","大黄","桃仁","麻子仁","甘草"],"virtual":false},"防風通聖散":{"name":"防風通聖散","sys":"G","tag":"表裏双解","ind":"肥満・便秘・高血圧","herbs":["黄芩","甘草","桔梗","石膏","朮","大黄","荊芥","山梔子","芍薬","川芎","当帰","薄荷","防風","麻黄","連翹","生姜","滑石","芒硝"],"virtual":false},"麦門冬湯":{"name":"麦門冬湯","sys":"H","tag":"滋陰","ind":"乾いた咳・痰が切れにくい","herbs":["麦門冬","半夏","大棗","甘草","人参","粳米"],"virtual":false},"滋陰降火湯":{"name":"滋陰降火湯","sys":"H","tag":"滋陰","ind":"乾いた咳（夜間・高齢者）","herbs":["朮","地黄","芍薬","陳皮","天門冬","当帰","麦門冬","黄柏","甘草","知母"],"virtual":false},"滋陰至宝湯":{"name":"滋陰至宝湯","sys":"H","tag":"滋陰止咳","ind":"虚弱者の慢性の咳・痰","herbs":["香附子","柴胡","芍薬","知母","陳皮","当帰","麦門冬","朮","茯苓","貝母","甘草","薄荷","地骨皮"],"virtual":false},"清肺湯":{"name":"清肺湯","sys":"H","tag":"清肺化痰","ind":"痰の多い慢性の咳","herbs":["当帰","麦門冬","茯苓","黄芩","桔梗","杏仁","山梔子","桑白皮","大棗","陳皮","天門冬","貝母","甘草","五味子","生姜","竹茹"],"virtual":false},"炙甘草湯":{"name":"炙甘草湯","sys":"H","tag":"滋陰養血","ind":"動悸・息切れ・不整脈","herbs":["甘草","生姜","桂皮","麻子仁","大棗","人参","地黄","麦門冬","阿膠"],"virtual":false},"四君子湯":{"name":"四君子湯","sys":"I","tag":"補気","ind":"胃腸虚弱・食欲不振・疲れ","herbs":["人参","朮","茯苓","甘草","大棗","生姜"],"virtual":false},"六君子湯":{"name":"六君子湯","sys":"I","tag":"補気化痰","ind":"食欲不振・胃もたれ・吐き気","herbs":["人参","朮","茯苓","甘草","大棗","生姜","半夏","陳皮"],"virtual":false},"補中益気湯":{"name":"補中益気湯","sys":"I","tag":"補気昇提","ind":"疲労倦怠・食欲不振・感染反復","herbs":["黄耆","朮","人参","当帰","柴胡","大棗","陳皮","甘草","升麻","生姜"],"virtual":false},"清暑益気湯":{"name":"清暑益気湯","sys":"I","tag":"補気生津","ind":"夏ばて・暑さによる食欲不振","herbs":["朮","人参","麦門冬","黄耆","陳皮","当帰","黄柏","甘草","五味子"],"virtual":false},"帰脾湯":{"name":"帰脾湯","sys":"I","tag":"補気安神","ind":"貧血・不眠・不安（疲れ）","herbs":["黄耆","酸棗仁","人参","朮","茯苓","竜眼肉","当帰","遠志","大棗","甘草","生姜","木香"],"virtual":false},"加味帰脾湯":{"name":"加味帰脾湯","sys":"I","tag":"補気安神","ind":"帰脾湯証＋イライラ・ほてり","herbs":["黄耆","酸棗仁","人参","朮","茯苓","竜眼肉","当帰","遠志","大棗","甘草","生姜","木香","柴胡","山梔子","牡丹皮"],"virtual":false},"啓脾湯":{"name":"啓脾湯","sys":"I","tag":"補気止瀉","ind":"慢性下痢・食欲不振（小児）","herbs":["朮","茯苓","山薬","人参","蓮肉","山査子","沢瀉","陳皮","甘草"],"virtual":false},"茯苓飲":{"name":"茯苓飲","sys":"I","tag":"理気健胃","ind":"胃もたれ・げっぷ・胸やけ","herbs":["茯苓","朮","陳皮","人参","枳実","生姜"],"virtual":false},"参蘇飲":{"name":"参蘇飲","sys":"I","tag":"解表化痰","ind":"胃腸の弱い人のかぜ・咳","herbs":["半夏","茯苓","葛根","桔梗","前胡","陳皮","大棗","人参","甘草","枳実","蘇葉","木香","生姜"],"virtual":false},"半夏白朮天麻湯":{"name":"半夏白朮天麻湯","sys":"I","tag":"化痰熄風","ind":"胃腸虚弱者のめまい・頭痛","herbs":["陳皮","半夏","朮","茯苓","天麻","黄耆","沢瀉","人参","黄柏","乾姜","生姜","麦芽"],"virtual":false},"清心蓮子飲":{"name":"清心蓮子飲","sys":"I","tag":"補気清熱","ind":"胃腸の弱い人の頻尿・残尿感","herbs":["麦門冬","茯苓","蓮肉","黄芩","車前子","人参","黄耆","地骨皮","甘草"],"virtual":false},"八珍湯":{"name":"八珍湯","sys":"I","tag":"気血双補","ind":"（保険外）四君子湯＋四物湯","herbs":["人参","朮","茯苓","甘草","地黄","芍薬","川芎","当帰"],"virtual":true},"十全大補湯":{"name":"十全大補湯","sys":"I","tag":"気血双補","ind":"難治性感染症・褥瘡・術後の衰弱","herbs":["黄耆","桂皮","地黄","芍薬","川芎","朮","当帰","人参","茯苓","甘草"],"virtual":false},"人参養栄湯":{"name":"人参養栄湯","sys":"I","tag":"気血双補","ind":"呼吸器疾患・シェーグレン症候群・衰弱","herbs":["地黄","当帰","朮","茯苓","人参","桂皮","遠志","芍薬","陳皮","黄耆","甘草","五味子"],"virtual":false},"四物湯":{"name":"四物湯","sys":"J","tag":"補血","ind":"貧血・皮膚の乾燥・月経不順","herbs":["地黄","芍薬","川芎","当帰"],"virtual":false},"芎帰膠艾湯":{"name":"芎帰膠艾湯","sys":"J","tag":"止血","ind":"出血（痔・不正性器出血）","herbs":["地黄","芍薬","川芎","当帰","甘草","艾葉","阿膠"],"virtual":false},"当帰飲子":{"name":"当帰飲子","sys":"J","tag":"補血去風","ind":"皮膚のかゆみ（乾燥・高齢者）","herbs":["当帰","地黄","蒺藜子","芍薬","川芎","防風","何首烏","黄耆","荊芥","甘草"],"virtual":false},"七物降下湯":{"name":"七物降下湯","sys":"J","tag":"補血","ind":"高血圧・眼底出血","herbs":["芍薬","当帰","黄耆","地黄","川芎","釣藤鈎","黄柏"],"virtual":false},"疎経活血湯":{"name":"疎経活血湯","sys":"J","tag":"去風湿","ind":"夜間に悪化する痛み・しびれ","herbs":["芍薬","地黄","川芎","朮","当帰","桃仁","茯苓","威霊仙","羌活","牛膝","陳皮","防已","防風","竜胆","甘草","白芷","生姜"],"virtual":false},"大防風湯":{"name":"大防風湯","sys":"J","tag":"去風湿","ind":"慢性関節炎・下肢の萎え","herbs":["黄耆","地黄","芍薬","朮","当帰","杜仲","防風","川芎","甘草","羌活","牛膝","大棗","人参","乾姜","附子"],"virtual":false},"当帰芍薬散":{"name":"当帰芍薬散","sys":"J","tag":"補血利水","ind":"冷え・むくみ・月経痛・めまい","herbs":["芍薬","朮","沢瀉","茯苓","川芎","当帰"],"virtual":false},"当帰芍薬散加附子":{"name":"当帰芍薬散加附子","sys":"J","tag":"補血利水","ind":"冷えの強い月経痛・むくみ","herbs":["芍薬","朮","沢瀉","茯苓","川芎","当帰","附子"],"virtual":false},"人参湯":{"name":"人参湯","sys":"K","tag":"温裏","ind":"冷えによる胃腸虚弱・下痢・薄い唾","herbs":["人参","甘草","朮","乾姜"],"virtual":false},"附子理中湯":{"name":"附子理中湯","sys":"K","tag":"温裏","ind":"冷えの強い下痢・腹痛","herbs":["人参","甘草","朮","乾姜","附子"],"virtual":false},"桂枝人参湯":{"name":"桂枝人参湯","sys":"K","tag":"温裏解表","ind":"冷えのある人の頭痛・下痢","herbs":["人参","甘草","朮","乾姜","桂皮"],"virtual":false},"苓姜朮甘湯":{"name":"苓姜朮甘湯","sys":"K","tag":"温裏利水","ind":"腰から下の冷え・重だるさ・夜尿","herbs":["茯苓","甘草","朮","乾姜"],"virtual":false},"大建中湯":{"name":"大建中湯","sys":"K","tag":"温裏","ind":"腹部の冷えと膨満・術後イレウス","herbs":["山椒","乾姜","人参","膠飴"],"virtual":false},"当帰湯":{"name":"当帰湯","sys":"K","tag":"温裏止痛","ind":"冷えによる胸背部痛","herbs":["当帰","半夏","芍薬","厚朴","桂皮","人参","乾姜","黄耆","山椒","甘草"],"virtual":false},"呉茱萸湯":{"name":"呉茱萸湯","sys":"K","tag":"温裏","ind":"冷えを伴う片頭痛・嘔吐","herbs":["呉茱萸","人参","大棗","生姜"],"virtual":false},"安中散":{"name":"安中散","sys":"K","tag":"温中止痛","ind":"冷えによる胃痛・胸やけ","herbs":["桂皮","延胡索","牡蛎","茴香","縮砂","甘草","良姜"],"virtual":false},"五苓散":{"name":"五苓散","sys":"L","tag":"利水","ind":"嘔吐下痢・口渇・頭痛・むくみ","herbs":["沢瀉","朮","猪苓","茯苓","桂皮"],"virtual":false},"四苓湯":{"name":"四苓湯","sys":"L","tag":"利水","ind":"口渇・尿量減少・下痢","herbs":["沢瀉","朮","猪苓","茯苓"],"virtual":false},"茵蔯五苓散":{"name":"茵蔯五苓散","sys":"L","tag":"利水退黄","ind":"黄疸・二日酔い・じんましん","herbs":["沢瀉","朮","猪苓","茯苓","桂皮","茵蔯蒿"],"virtual":false},"胃苓湯":{"name":"胃苓湯","sys":"L","tag":"利水健胃","ind":"水様下痢・胃腸炎","herbs":["沢瀉","朮","猪苓","茯苓","桂皮","厚朴","陳皮","大棗","生姜","甘草"],"virtual":false},"猪苓湯":{"name":"猪苓湯","sys":"L","tag":"清熱利水","ind":"排尿痛・残尿感・血尿","herbs":["沢瀉","猪苓","茯苓","阿膠","滑石"],"virtual":false},"猪苓湯合四物湯":{"name":"猪苓湯合四物湯","sys":"L","tag":"補血利水","ind":"慢性の血尿・排尿痛","herbs":["沢瀉","猪苓","茯苓","阿膠","滑石","地黄","芍薬","川芎","当帰"],"virtual":false},"五淋散":{"name":"五淋散","sys":"L","tag":"清熱利尿","ind":"頻尿・排尿痛・残尿感","herbs":["茯苓","当帰","黄芩","甘草","芍薬","山梔子","地黄","沢瀉","木通","滑石","車前子"],"virtual":false},"苓桂朮甘湯":{"name":"苓桂朮甘湯","sys":"L","tag":"利水降逆","ind":"めまい・立ちくらみ・動悸","herbs":["茯苓","桂皮","朮","甘草"],"virtual":false},"真武湯":{"name":"真武湯","sys":"L","tag":"温陽利水","ind":"冷え・めまい・水様下痢（高齢者）","herbs":["茯苓","芍薬","朮","生姜","附子"],"virtual":false},"防已黄耆湯":{"name":"防已黄耆湯","sys":"L","tag":"益気利水","ind":"水太り・多汗・膝関節痛","herbs":["黄耆","防已","朮","大棗","甘草","生姜"],"virtual":false},"木防已湯":{"name":"木防已湯","sys":"L","tag":"利水清熱","ind":"心不全の浮腫・呼吸困難","herbs":["石膏","防已","桂皮","人参"],"virtual":false},"小半夏加茯苓湯":{"name":"小半夏加茯苓湯","sys":"N","tag":"止嘔","ind":"つわり・嘔吐","herbs":["半夏","茯苓","生姜"],"virtual":false},"二陳湯":{"name":"二陳湯","sys":"N","tag":"化痰","ind":"吐き気・痰・胃部不快感","herbs":["半夏","茯苓","陳皮","甘草","生姜"],"virtual":false},"半夏厚朴湯":{"name":"半夏厚朴湯","sys":"N","tag":"理気","ind":"のどのつかえ感・不安・咳","herbs":["半夏","茯苓","厚朴","蘇葉","生姜"],"virtual":false},"茯苓飲合半夏厚朴湯":{"name":"茯苓飲合半夏厚朴湯","sys":"N","tag":"理気","ind":"胃もたれ＋のどのつかえ・不安","herbs":["茯苓","朮","陳皮","人参","枳実","生姜","半夏","厚朴","蘇葉"],"virtual":false},"温胆湯":{"name":"温胆湯","sys":"N","tag":"化痰","ind":"（保険外）竹茹温胆湯の元","herbs":["半夏","茯苓","陳皮","甘草","生姜","竹茹","枳実"],"virtual":true},"竹茹温胆湯":{"name":"竹茹温胆湯","sys":"N","tag":"清熱化痰","ind":"かぜ回復期の咳・痰・不眠","herbs":["柴胡","竹茹","茯苓","麦門冬","陳皮","枳実","黄連","甘草","半夏","香附子","生姜","桔梗","人参"],"virtual":false},"二朮湯":{"name":"二朮湯","sys":"N","tag":"化痰去湿","ind":"五十肩・肩の痛み","herbs":["半夏","朮","威霊仙","黄芩","香附子","陳皮","茯苓","甘草","生姜","天南星","羌活"],"virtual":false},"釣藤散":{"name":"釣藤散","sys":"N","tag":"平肝","ind":"早朝の頭痛・めまい・高血圧","herbs":["石膏","釣藤鈎","陳皮","麦門冬","半夏","茯苓","菊花","人参","防風","甘草","生姜"],"virtual":false},"平胃散":{"name":"平胃散","sys":"N","tag":"健胃","ind":"食べ過ぎ・胃もたれ・消化不良","herbs":["朮","厚朴","陳皮","大棗","甘草","生姜"],"virtual":false},"香蘇散":{"name":"香蘇散","sys":"N","tag":"理気解表","ind":"胃腸の弱い人のかぜ・気分の落ち込み","herbs":["香附子","蘇葉","陳皮","甘草","生姜"],"virtual":false},"九味檳榔湯":{"name":"九味檳榔湯","sys":"N","tag":"理気","ind":"脚のむくみ・だるさ・動悸","herbs":["檳榔子","厚朴","桂皮","陳皮","蘇葉","甘草","大黄","木香","生姜"],"virtual":false},"五積散":{"name":"五積散","sys":"N","tag":"散寒去湿","ind":"冷えによる腰痛・関節痛・月経痛","herbs":["朮","陳皮","茯苓","当帰","半夏","川芎","厚朴","芍薬","白芷","枳実","桔梗","桂皮","麻黄","大棗","甘草","生姜"],"virtual":false},"桂枝茯苓丸":{"name":"桂枝茯苓丸","sys":"O","tag":"駆瘀血","ind":"月経痛・のぼせ・打撲・しもやけ","herbs":["桂皮","茯苓","牡丹皮","桃仁","芍薬"],"virtual":false},"桂枝茯苓丸加薏苡仁":{"name":"桂枝茯苓丸加薏苡仁","sys":"O","tag":"駆瘀血","ind":"にきび・しみ・手荒れ","herbs":["桂皮","茯苓","牡丹皮","桃仁","芍薬","薏苡仁"],"virtual":false},"桃核承気湯":{"name":"桃核承気湯","sys":"O","tag":"駆瘀血瀉下","ind":"月経痛・便秘・のぼせ（体力あり）","herbs":["桃仁","桂皮","大黄","甘草","芒硝"],"virtual":false},"大黄牡丹皮湯":{"name":"大黄牡丹皮湯","sys":"O","tag":"駆瘀血瀉下","ind":"下腹部痛・月経痛・痔（体力あり）","herbs":["冬瓜子","桃仁","牡丹皮","大黄","芒硝"],"virtual":false},"腸癰湯":{"name":"腸癰湯","sys":"O","tag":"駆瘀血排膿","ind":"虫垂炎後・下腹部痛（便秘なし）","herbs":["薏苡仁","冬瓜子","桃仁","牡丹皮"],"virtual":false},"通導散":{"name":"通導散","sys":"O","tag":"駆瘀血瀉下","ind":"打撲後・月経異常・便秘（体力あり）","herbs":["枳実","大黄","当帰","甘草","紅花","厚朴","蘇木","陳皮","木通","芒硝"],"virtual":false},"治打撲一方":{"name":"治打撲一方","sys":"O","tag":"駆瘀血","ind":"打撲の腫れ・痛み","herbs":["桂皮","川芎","川骨","甘草","大黄","丁子","樸樕"],"virtual":false},"温経湯":{"name":"温経湯","sys":"O","tag":"温経補血","ind":"手のほてりと下腹部の冷え・月経不順","herbs":["麦門冬","半夏","当帰","甘草","桂皮","芍薬","川芎","人参","牡丹皮","呉茱萸","生姜","阿膠"],"virtual":false},"芎帰調血飲":{"name":"芎帰調血飲","sys":"O","tag":"補血活血","ind":"産後の体力低下・月経不順","herbs":["当帰","川芎","地黄","朮","茯苓","陳皮","烏薬","香附子","牡丹皮","益母草","大棗","乾姜","甘草"],"virtual":false},"女神散":{"name":"女神散","sys":"O","tag":"理気活血","ind":"のぼせ・めまい（血の道症）","herbs":["香附子","川芎","朮","当帰","黄芩","桂皮","人参","檳榔子","黄連","甘草","丁子","木香"],"virtual":false},"六味丸":{"name":"六味丸","sys":"P","tag":"補腎","ind":"小児の発育不良・夜尿・ほてり","herbs":["地黄","山茱萸","山薬","沢瀉","茯苓","牡丹皮"],"virtual":false},"八味地黄丸":{"name":"八味地黄丸","sys":"P","tag":"補腎温陽","ind":"高齢者の頻尿・腰痛・下肢の冷え","herbs":["地黄","山茱萸","山薬","沢瀉","茯苓","牡丹皮","桂皮","附子"],"virtual":false},"牛車腎気丸":{"name":"牛車腎気丸","sys":"P","tag":"補腎温陽","ind":"しびれ・むくみ・夜間頻尿","herbs":["地黄","山茱萸","山薬","沢瀉","茯苓","牡丹皮","桂皮","附子","牛膝","車前子"],"virtual":false},"甘草湯":{"name":"甘草湯","sys":"R","tag":"緩急","ind":"のどの痛み・咳","herbs":["甘草"],"virtual":false},"桔梗湯":{"name":"桔梗湯","sys":"R","tag":"排膿利咽","ind":"扁桃炎・咽頭痛","herbs":["甘草","桔梗"],"virtual":false},"排膿散及湯":{"name":"排膿散及湯","sys":"R","tag":"排膿","ind":"化膿性の皮膚疾患・歯周炎","herbs":["桔梗","甘草","大棗","芍薬","生姜","枳実"],"virtual":false},"桔梗石膏":{"name":"桔梗石膏","sys":"R","tag":"清熱排膿","ind":"咽頭炎・扁桃炎（他剤に加えて）","herbs":["桔梗","石膏"],"virtual":false},"芍薬甘草湯":{"name":"芍薬甘草湯","sys":"R","tag":"緩急止痛","ind":"こむらがえり・筋肉のけいれん痛","herbs":["芍薬","甘草"],"virtual":false},"芍薬甘草附子湯":{"name":"芍薬甘草附子湯","sys":"R","tag":"緩急止痛","ind":"冷えの強い筋肉痛・関節痛","herbs":["芍薬","甘草","附子"],"virtual":false},"甘麦大棗湯":{"name":"甘麦大棗湯","sys":"R","tag":"安神","ind":"夜泣き・ひきつけ・情緒不安定","herbs":["甘草","小麦","大棗"],"virtual":false},"白虎加人参湯":{"name":"白虎加人参湯","sys":"S","tag":"清熱","ind":"強い口渇・ほてり・熱感のある皮膚炎","herbs":["石膏","知母","甘草","人参","粳米"],"virtual":false},"辛夷清肺湯":{"name":"辛夷清肺湯","sys":"S","tag":"清肺","ind":"鼻閉・副鼻腔炎（熱感・膿性）","herbs":["石膏","麦門冬","黄芩","山梔子","知母","百合","辛夷","枇杷葉","升麻"],"virtual":false},"消風散":{"name":"消風散","sys":"S","tag":"清熱去風","ind":"分泌物の多い湿疹・かゆみ","herbs":["石膏","地黄","当帰","牛蒡子","朮","防風","木通","知母","甘草","苦参","荊芥","胡麻","蝉退"],"virtual":false},"十味敗毒湯":{"name":"十味敗毒湯","sys":"T","tag":"去風解毒","ind":"化膿性皮膚疾患・じんましん・湿疹初期","herbs":["柴胡","桜皮","桔梗","川芎","茯苓","独活","防風","甘草","荊芥","生姜"],"virtual":false},"治頭瘡一方":{"name":"治頭瘡一方","sys":"T","tag":"去風解毒","ind":"乳幼児の頭部・顔の湿疹","herbs":["川芎","朮","連翹","防風","忍冬","荊芥","甘草","紅花","大黄"],"virtual":false},"川芎茶調散":{"name":"川芎茶調散","sys":"T","tag":"去風止痛","ind":"かぜの頭痛・片頭痛","herbs":["香附子","川芎","羌活","荊芥","薄荷","白芷","防風","甘草","茶葉"],"virtual":false},"立効散":{"name":"立効散","sys":"T","tag":"去風止痛","ind":"歯痛・抜歯後の痛み","herbs":["細辛","升麻","防風","甘草","竜胆"],"virtual":false},"紫雲膏":{"name":"紫雲膏","sys":"T","tag":"外用","ind":"やけど・ひび・あかぎれ・痔","herbs":["紫根","当帰"],"virtual":false}},"SYS":{"A":["桂枝湯類","桂枝湯"],"B":["麻黄剤","麻黄湯"],"C":["柴胡剤","小柴胡湯"],"D":["疏肝・安神","四逆散"],"E":["瀉心湯類","半夏瀉心湯"],"F":["黄連解毒湯類","黄連解毒湯"],"G":["承気湯類","大黄甘草湯"],"H":["麦門冬湯類（滋陰）","麦門冬湯"],"I":["四君子湯類（補気）","四君子湯"],"J":["四物湯類（補血）","四物湯"],"K":["人参湯類（温裏）","人参湯"],"L":["五苓散類（利水）","五苓散"],"N":["二陳湯類（化痰・理気）","二陳湯"],"O":["桂枝茯苓丸類（駆瘀血）","桂枝茯苓丸"],"P":["地黄丸類（補腎）","六味丸"],"R":["甘草湯類","甘草湯"],"S":["石膏剤（清熱）","白虎加人参湯"],"T":["去風・皮膚・外用","十味敗毒湯"]},"E":[{"s":"桂枝湯","t":"桂枝加葛根湯","k":"d","lab":"＋葛根","note":"","w":"解肌","wc":"hyo"},{"s":"桂枝湯","t":"桂枝加黄耆湯","k":"d","lab":"＋黄耆","note":"","w":"固表","wc":"hyo"},{"s":"桂枝湯","t":"桂枝加厚朴杏仁湯","k":"d","lab":"＋厚朴・杏仁","note":"","w":"止咳","wc":"tan"},{"s":"桂枝湯","t":"桂枝加竜骨牡蛎湯","k":"d","lab":"＋竜骨・牡蛎","note":"","w":"安神","wc":"shin"},{"s":"桂枝湯","t":"桂枝加朮附湯","k":"d","lab":"＋朮・附子","note":"","w":"温経","wc":"on"},{"s":"桂枝湯","t":"桂芍知母湯","k":"d","lab":"＋知母・防風・麻黄・朮・附子 −大棗","note":"","w":"去風湿","wc":"fu"},{"s":"桂枝湯","t":"当帰四逆加呉茱萸生姜湯","k":"d","lab":"＋当帰・細辛・木通・呉茱萸","note":"","w":"温経","wc":"on"},{"s":"桂枝湯","t":"黄芩湯","k":"d","lab":"＋黄芩 −桂皮・生姜","note":"","w":"清熱","wc":"netsu"},{"s":"桂枝湯","t":"炙甘草湯","k":"d","lab":"＋麻子仁・人参・地黄・麦門冬・阿膠 −芍薬","note":"","w":"滋陰","wc":"in"},{"s":"桂枝加朮附湯","t":"桂枝加苓朮附湯","k":"d","lab":"＋茯苓","note":"","w":"利水","wc":"sui"},{"s":"桂枝湯","t":"桂枝加芍薬湯","k":"d","lab":"（同構成・分量違い）","note":"芍薬を増量","w":"緩急","wc":"kan"},{"s":"桂枝加芍薬湯","t":"桂枝加芍薬大黄湯","k":"d","lab":"＋大黄","note":"","w":"瀉下","wc":"ge"},{"s":"桂枝加芍薬湯","t":"小建中湯","k":"d","lab":"＋膠飴","note":"","w":"建中","wc":"ki"},{"s":"小建中湯","t":"黄耆建中湯","k":"d","lab":"＋黄耆","note":"","w":"補気","wc":"ki"},{"s":"桂枝加芍薬湯","t":"当帰建中湯","k":"d","lab":"＋当帰","note":"","w":"補血","wc":"ketsu"},{"s":"桂枝湯","t":"桂麻各半湯","k":"c","lab":"合方","note":"","w":"発汗","wc":"hyo"},{"s":"麻黄湯","t":"桂麻各半湯","k":"c","lab":"合方","note":"","w":"解表","wc":"hyo"},{"s":"桂枝湯","t":"柴胡桂枝湯","k":"c","lab":"合方","note":"","w":"和解","wc":"wa"},{"s":"小柴胡湯","t":"柴胡桂枝湯","k":"c","lab":"合方","note":"","w":"解表","wc":"hyo"},{"s":"芍薬甘草湯","t":"黄芩湯","k":"r","lab":"芍薬・甘草が共通","note":"","w":null,"wc":null},{"s":"桂枝加葛根湯","t":"葛根湯","k":"d","lab":"＋麻黄","note":"","w":"発汗","wc":"hyo"},{"s":"葛根湯","t":"葛根湯加川芎辛夷","k":"d","lab":"＋川芎・辛夷","note":"","w":"通鼻","wc":"hyo"},{"s":"葛根湯","t":"葛根加朮附湯","k":"d","lab":"＋朮・附子","note":"","w":"温経","wc":"on"},{"s":"葛根湯","t":"升麻葛根湯","k":"d","lab":"＋升麻 −麻黄・大棗・桂皮","note":"","w":"透疹","wc":"hyo"},{"s":"麻黄湯","t":"葛根湯","k":"r","lab":"麻黄・桂皮・甘草が共通","note":"","w":null,"wc":null},{"s":"麻黄湯","t":"麻杏甘石湯","k":"d","lab":"＋石膏 −桂皮","note":"","w":"清肺","wc":"netsu"},{"s":"麻杏甘石湯","t":"五虎湯","k":"d","lab":"＋桑白皮","note":"","w":"止咳","wc":"tan"},{"s":"麻黄湯","t":"麻杏薏甘湯","k":"d","lab":"＋薏苡仁 −桂皮","note":"","w":"去湿","wc":"sui"},{"s":"麻黄湯","t":"薏苡仁湯","k":"d","lab":"＋薏苡仁・朮・当帰・芍薬 −杏仁","note":"","w":"去湿","wc":"sui"},{"s":"麻杏薏甘湯","t":"薏苡仁湯","k":"r","lab":"麻黄・薏苡仁・甘草が共通","note":"","w":null,"wc":null},{"s":"麻黄湯","t":"神秘湯","k":"d","lab":"＋厚朴・陳皮・柴胡・蘇葉 −桂皮","note":"","w":"理気","wc":"tan"},{"s":"麻黄湯","t":"越婢湯","k":"d","lab":"＋石膏・生姜・大棗 −杏仁・桂皮","note":"","w":"清熱","wc":"netsu"},{"s":"越婢湯","t":"越婢加朮湯","k":"d","lab":"＋朮","note":"","w":"利水","wc":"sui"},{"s":"麻黄湯","t":"小青竜湯","k":"d","lab":"＋芍薬・乾姜・細辛・五味子・半夏 −杏仁","note":"","w":"化飲","wc":"sui"},{"s":"小青竜湯","t":"苓甘姜味辛夏仁湯","k":"d","lab":"＋茯苓・杏仁 −麻黄・桂皮・芍薬","note":"","w":"化飲","wc":"sui"},{"s":"麻黄湯","t":"麻黄附子細辛湯","k":"d","lab":"＋附子・細辛 −杏仁・桂皮・甘草","note":"","w":"温経","wc":"on"},{"s":"半夏厚朴湯","t":"神秘湯","k":"r","lab":"厚朴・蘇葉が共通（気をめぐらす）","note":"","w":null,"wc":null},{"s":"小柴胡湯","t":"小柴胡湯加桔梗石膏","k":"d","lab":"＋桔梗・石膏","note":"","w":"利咽","wc":"netsu"},{"s":"小柴胡湯","t":"柴陥湯","k":"d","lab":"＋黄連・栝楼仁","note":"","w":"化痰","wc":"tan"},{"s":"小柴胡湯","t":"柴胡加竜骨牡蛎湯","k":"d","lab":"＋桂皮・茯苓・竜骨・牡蛎 −甘草","note":"","w":"安神","wc":"shin"},{"s":"小柴胡湯","t":"柴胡桂枝乾姜湯","k":"d","lab":"＋桂皮・乾姜・栝楼根・牡蛎 −半夏・大棗・人参・生姜","note":"","w":"安神","wc":"shin"},{"s":"小柴胡湯","t":"大柴胡湯","k":"d","lab":"＋芍薬・枳実・大黄 −人参・甘草","note":"","w":"瀉下","wc":"ge"},{"s":"大柴胡湯","t":"大柴胡湯去大黄","k":"d","lab":"−大黄","note":"","w":"理気","wc":"tan"},{"s":"小柴胡湯","t":"柴朴湯","k":"c","lab":"合方","note":"","w":"理気","wc":"tan"},{"s":"半夏厚朴湯","t":"柴朴湯","k":"c","lab":"合方","note":"","w":"和解","wc":"wa"},{"s":"小柴胡湯","t":"柴苓湯","k":"c","lab":"合方","note":"","w":"利水","wc":"sui"},{"s":"五苓散","t":"柴苓湯","k":"c","lab":"合方","note":"","w":"和解","wc":"wa"},{"s":"小柴胡湯","t":"乙字湯","k":"r","lab":"柴胡・黄芩・甘草が共通","note":"","w":null,"wc":null},{"s":"大黄甘草湯","t":"乙字湯","k":"r","lab":"大黄・甘草が共通","note":"","w":null,"wc":null},{"s":"四逆散","t":"大柴胡湯","k":"r","lab":"柴胡・芍薬・枳実が共通","note":"","w":null,"wc":null},{"s":"桔梗石膏","t":"小柴胡湯加桔梗石膏","k":"r","lab":"桔梗石膏を加えた形","note":"","w":null,"wc":null},{"s":"四逆散","t":"逍遙散","k":"d","lab":"＋当帰・朮・茯苓・生姜・薄荷 −枳実","note":"","w":"健脾","wc":"ki"},{"s":"逍遙散","t":"加味逍遙散","k":"d","lab":"＋牡丹皮・山梔子","note":"","w":"清熱","wc":"netsu"},{"s":"逍遙散","t":"抑肝散","k":"d","lab":"＋川芎・釣藤鈎 −芍薬・生姜・薄荷","note":"","w":"平肝","wc":"shin"},{"s":"抑肝散","t":"抑肝散加陳皮半夏","k":"d","lab":"＋陳皮・半夏","note":"","w":"化痰","wc":"tan"},{"s":"二陳湯","t":"抑肝散加陳皮半夏","k":"r","lab":"陳皮・半夏（二陳湯の主薬）を追加","note":"","w":null,"wc":null},{"s":"帰脾湯","t":"酸棗仁湯","k":"r","lab":"酸棗仁が共通（不眠）","note":"","w":null,"wc":null},{"s":"抑肝散","t":"酸棗仁湯","k":"r","lab":"川芎・茯苓・甘草が共通","note":"","w":null,"wc":null},{"s":"当帰芍薬散","t":"加味逍遙散","k":"r","lab":"当帰・芍薬・朮・茯苓が共通","note":"","w":null,"wc":null},{"s":"小柴胡湯","t":"半夏瀉心湯","k":"d","lab":"＋乾姜・黄連 −柴胡・生姜","note":"","w":"和胃","wc":"tan"},{"s":"半夏瀉心湯","t":"黄連湯","k":"d","lab":"＋桂皮 −黄芩","note":"","w":"温中","wc":"on"},{"s":"人参湯","t":"半夏瀉心湯","k":"r","lab":"人参・乾姜・甘草（人参湯の骨格）が共通","note":"","w":null,"wc":null},{"s":"黄連解毒湯","t":"温清飲","k":"c","lab":"合方","note":"","w":"補血","wc":"ketsu"},{"s":"四物湯","t":"温清飲","k":"c","lab":"合方","note":"","w":"清熱","wc":"netsu"},{"s":"温清飲","t":"柴胡清肝湯","k":"d","lab":"＋柴胡・栝楼根・甘草・桔梗・牛蒡子・薄荷・連翹","note":"","w":"清熱","wc":"netsu"},{"s":"温清飲","t":"荊芥連翹湯","k":"d","lab":"＋桔梗・枳実・荊芥・柴胡・薄荷・白芷・防風・連翹・甘草","note":"","w":"清熱","wc":"netsu"},{"s":"温清飲","t":"竜胆瀉肝湯","k":"d","lab":"＋木通・車前子・沢瀉・甘草・竜胆 −黄連・黄柏・芍薬・川芎","note":"一貫堂の系譜で温清飲から（市販エキスは別構成）","w":"清熱","wc":"netsu"},{"s":"黄連解毒湯","t":"三黄瀉心湯","k":"d","lab":"＋大黄 −黄柏・山梔子","note":"","w":"瀉下","wc":"ge"},{"s":"黄連解毒湯","t":"清上防風湯","k":"d","lab":"＋桔梗・川芎・防風・白芷・連翹・甘草・枳実・荊芥・薄荷 −黄柏","note":"","w":"去風","wc":"fu"},{"s":"黄連解毒湯","t":"梔子柏皮湯","k":"d","lab":"＋甘草 −黄連・黄芩","note":"","w":"利湿","wc":"netsu"},{"s":"梔子柏皮湯","t":"茵蔯蒿湯","k":"d","lab":"＋茵蔯蒿・大黄 −黄柏・甘草","note":"","w":"退黄","wc":"netsu"},{"s":"黄連解毒湯","t":"三物黄芩湯","k":"r","lab":"黄芩が共通（清熱）","note":"","w":null,"wc":null},{"s":"四物湯","t":"三物黄芩湯","k":"r","lab":"地黄が共通（涼血）","note":"","w":null,"wc":null},{"s":"半夏瀉心湯","t":"三黄瀉心湯","k":"r","lab":"黄連・黄芩が共通（瀉心湯）","note":"","w":null,"wc":null},{"s":"荊芥連翹湯","t":"清上防風湯","k":"r","lab":"荊芥・連翹・防風・白芷が共通","note":"","w":null,"wc":null},{"s":"小柴胡湯","t":"柴胡清肝湯","k":"r","lab":"柴胡・黄芩が共通","note":"","w":null,"wc":null},{"s":"甘草湯","t":"大黄甘草湯","k":"d","lab":"＋大黄","note":"","w":"瀉下","wc":"ge"},{"s":"大黄甘草湯","t":"調胃承気湯","k":"d","lab":"＋芒硝","note":"","w":"瀉下","wc":"ge"},{"s":"調胃承気湯","t":"大承気湯","k":"d","lab":"＋厚朴・枳実 −甘草","note":"","w":"理気","wc":"tan"},{"s":"大承気湯","t":"麻子仁丸","k":"d","lab":"＋麻子仁・杏仁・芍薬 −芒硝","note":"","w":"潤腸","wc":"ge"},{"s":"麻子仁丸","t":"潤腸湯","k":"d","lab":"＋地黄・当帰・黄芩・桃仁・甘草 −芍薬","note":"","w":"潤腸","wc":"ge"},{"s":"調胃承気湯","t":"防風通聖散","k":"d","lab":"＋黄芩・桔梗・石膏・朮・荊芥・山梔子・芍薬・川芎・当帰・薄荷・防風・麻黄・連翹・生姜・滑石","note":"","w":"解表","wc":"hyo"},{"s":"麻黄湯","t":"防風通聖散","k":"r","lab":"麻黄が共通（発汗）","note":"","w":null,"wc":null},{"s":"四物湯","t":"潤腸湯","k":"r","lab":"当帰・地黄（潤す）","note":"","w":null,"wc":null},{"s":"四物湯","t":"滋陰降火湯","k":"d","lab":"＋朮・陳皮・天門冬・麦門冬・黄柏・甘草・知母 −川芎","note":"","w":"滋陰","wc":"in"},{"s":"逍遙散","t":"滋陰至宝湯","k":"d","lab":"＋香附子・知母・陳皮・麦門冬・貝母・地骨皮 −生姜","note":"","w":"滋陰","wc":"in"},{"s":"麦門冬湯","t":"滋陰降火湯","k":"r","lab":"麦門冬が共通（潤肺）","note":"","w":null,"wc":null},{"s":"麦門冬湯","t":"滋陰至宝湯","k":"r","lab":"麦門冬が共通（潤肺）","note":"","w":null,"wc":null},{"s":"麦門冬湯","t":"清肺湯","k":"r","lab":"麦門冬・大棗・甘草が共通","note":"","w":null,"wc":null},{"s":"麦門冬湯","t":"炙甘草湯","k":"r","lab":"麦門冬・人参・大棗・甘草が共通","note":"","w":null,"wc":null},{"s":"麦門冬湯","t":"白虎加人参湯","k":"r","lab":"人参・甘草・粳米が共通","note":"","w":null,"wc":null},{"s":"四君子湯","t":"六君子湯","k":"c","lab":"合方","note":"","w":"化痰","wc":"tan"},{"s":"二陳湯","t":"六君子湯","k":"c","lab":"合方","note":"","w":"補気","wc":"ki"},{"s":"六君子湯","t":"半夏白朮天麻湯","k":"d","lab":"＋天麻・黄耆・沢瀉・黄柏・乾姜・麦芽 −甘草・大棗","note":"","w":"熄風","wc":"tan"},{"s":"六君子湯","t":"参蘇飲","k":"d","lab":"＋葛根・桔梗・前胡・枳実・蘇葉・木香 −朮","note":"","w":"解表","wc":"hyo"},{"s":"四君子湯","t":"補中益気湯","k":"d","lab":"＋黄耆・当帰・柴胡・陳皮・升麻 −茯苓","note":"","w":"昇提","wc":"ki"},{"s":"補中益気湯","t":"清暑益気湯","k":"d","lab":"＋麦門冬・黄柏・五味子 −柴胡・大棗・升麻・生姜","note":"","w":"生津","wc":"ki"},{"s":"麦門冬湯","t":"清暑益気湯","k":"r","lab":"麦門冬が共通（津液を補う）","note":"","w":null,"wc":null},{"s":"四君子湯","t":"帰脾湯","k":"d","lab":"＋黄耆・酸棗仁・竜眼肉・当帰・遠志・木香","note":"","w":"安神","wc":"shin"},{"s":"帰脾湯","t":"加味帰脾湯","k":"d","lab":"＋柴胡・山梔子・牡丹皮","note":"","w":"清熱","wc":"netsu"},{"s":"加味逍遙散","t":"加味帰脾湯","k":"r","lab":"柴胡・山梔子・牡丹皮（加味）が共通","note":"","w":null,"wc":null},{"s":"四君子湯","t":"啓脾湯","k":"d","lab":"＋山薬・蓮肉・山査子・沢瀉・陳皮 −大棗・生姜","note":"","w":"止瀉","wc":"ki"},{"s":"四君子湯","t":"茯苓飲","k":"d","lab":"＋陳皮・枳実 −甘草・大棗","note":"","w":"理気","wc":"tan"},{"s":"四君子湯","t":"清心蓮子飲","k":"r","lab":"人参・茯苓・甘草が共通","note":"","w":null,"wc":null},{"s":"四君子湯","t":"八珍湯","k":"c","lab":"合方","note":"","w":"補血","wc":"ketsu"},{"s":"四物湯","t":"八珍湯","k":"c","lab":"合方","note":"","w":"補気","wc":"ki"},{"s":"八珍湯","t":"十全大補湯","k":"d","lab":"＋黄耆・桂皮","note":"","w":"気血双補","wc":"ketsu"},{"s":"八珍湯","t":"人参養栄湯","k":"d","lab":"＋桂皮・遠志・陳皮・黄耆・五味子 −川芎","note":"","w":"気血双補","wc":"ketsu"},{"s":"四君子湯","t":"人参湯","k":"r","lab":"人参・朮・甘草が共通（茯苓⇔乾姜）","note":"","w":null,"wc":null},{"s":"四物湯","t":"芎帰膠艾湯","k":"d","lab":"＋甘草・艾葉・阿膠","note":"","w":"止血","wc":"ketsu"},{"s":"四物湯","t":"当帰飲子","k":"d","lab":"＋蒺藜子・防風・何首烏・黄耆・荊芥・甘草","note":"","w":"止痒","wc":"fu"},{"s":"四物湯","t":"七物降下湯","k":"d","lab":"＋黄耆・釣藤鈎・黄柏","note":"","w":"降圧","wc":"shin"},{"s":"四物湯","t":"疎経活血湯","k":"d","lab":"＋朮・桃仁・茯苓・威霊仙・羌活・牛膝・陳皮・防已・防風・竜胆・甘草・白芷・生姜","note":"","w":"去風湿","wc":"fu"},{"s":"四物湯","t":"当帰芍薬散","k":"d","lab":"＋朮・沢瀉・茯苓 −地黄","note":"","w":"利水","wc":"sui"},{"s":"当帰芍薬散","t":"当帰芍薬散加附子","k":"d","lab":"＋附子","note":"","w":"温経","wc":"on"},{"s":"四苓湯","t":"当帰芍薬散","k":"r","lab":"朮・茯苓・沢瀉（利水）が共通","note":"","w":null,"wc":null},{"s":"十全大補湯","t":"大防風湯","k":"d","lab":"＋杜仲・防風・羌活・牛膝・大棗・乾姜・附子 −桂皮・茯苓","note":"","w":"去風湿","wc":"fu"},{"s":"猪苓湯","t":"猪苓湯合四物湯","k":"c","lab":"合方","note":"","w":"補血","wc":"ketsu"},{"s":"四物湯","t":"猪苓湯合四物湯","k":"c","lab":"合方","note":"","w":"利水","wc":"sui"},{"s":"四物湯","t":"紫雲膏","k":"r","lab":"当帰（外用）","note":"","w":null,"wc":null},{"s":"人参湯","t":"附子理中湯","k":"d","lab":"＋附子","note":"","w":"温陽","wc":"on"},{"s":"人参湯","t":"桂枝人参湯","k":"d","lab":"＋桂皮","note":"","w":"解表","wc":"hyo"},{"s":"人参湯","t":"苓姜朮甘湯","k":"d","lab":"＋茯苓 −人参","note":"","w":"利水","wc":"sui"},{"s":"苓桂朮甘湯","t":"苓姜朮甘湯","k":"r","lab":"茯苓・朮・甘草が共通（桂皮⇔乾姜）","note":"","w":null,"wc":null},{"s":"人参湯","t":"大建中湯","k":"r","lab":"人参・乾姜が共通","note":"","w":null,"wc":null},{"s":"大建中湯","t":"当帰湯","k":"d","lab":"＋当帰・半夏・芍薬・厚朴・桂皮・黄耆・甘草 −膠飴","note":"","w":"止痛","wc":"fu"},{"s":"人参湯","t":"呉茱萸湯","k":"r","lab":"人参が共通（冷えの胃腸）","note":"","w":null,"wc":null},{"s":"小建中湯","t":"大建中湯","k":"r","lab":"膠飴が共通（建中湯）","note":"","w":null,"wc":null},{"s":"人参湯","t":"安中散","k":"r","lab":"同じ冷えの胃痛（構成は別系統）","note":"","w":null,"wc":null},{"s":"桂枝湯","t":"安中散","k":"r","lab":"桂皮・甘草が共通","note":"","w":null,"wc":null},{"s":"五苓散","t":"四苓湯","k":"d","lab":"−桂皮","note":"","w":"利水","wc":"sui"},{"s":"五苓散","t":"茵蔯五苓散","k":"d","lab":"＋茵蔯蒿","note":"","w":"退黄","wc":"netsu"},{"s":"五苓散","t":"胃苓湯","k":"c","lab":"合方","note":"","w":"健胃","wc":"ki"},{"s":"平胃散","t":"胃苓湯","k":"c","lab":"合方","note":"","w":"利水","wc":"sui"},{"s":"四苓湯","t":"猪苓湯","k":"d","lab":"＋阿膠・滑石 −朮","note":"","w":"清熱","wc":"netsu"},{"s":"五苓散","t":"苓桂朮甘湯","k":"d","lab":"＋甘草 −沢瀉・猪苓","note":"","w":"降逆","wc":"sui"},{"s":"五苓散","t":"真武湯","k":"r","lab":"茯苓・朮が共通（＋附子で温める）","note":"","w":null,"wc":null},{"s":"猪苓湯","t":"五淋散","k":"r","lab":"茯苓・沢瀉・滑石が共通","note":"","w":null,"wc":null},{"s":"竜胆瀉肝湯","t":"五淋散","k":"r","lab":"木通・車前子・山梔子・黄芩が共通","note":"","w":null,"wc":null},{"s":"五苓散","t":"防已黄耆湯","k":"r","lab":"朮が共通（水をさばく）","note":"","w":null,"wc":null},{"s":"桂枝加黄耆湯","t":"防已黄耆湯","k":"r","lab":"黄耆・大棗・甘草・生姜が共通","note":"","w":null,"wc":null},{"s":"防已黄耆湯","t":"木防已湯","k":"r","lab":"防已が共通","note":"","w":null,"wc":null},{"s":"茵蔯蒿湯","t":"茵蔯五苓散","k":"r","lab":"茵蔯蒿が共通（黄疸）","note":"","w":null,"wc":null},{"s":"小半夏加茯苓湯","t":"二陳湯","k":"d","lab":"＋陳皮・甘草","note":"","w":"理気","wc":"tan"},{"s":"小半夏加茯苓湯","t":"半夏厚朴湯","k":"d","lab":"＋厚朴・蘇葉","note":"","w":"理気","wc":"tan"},{"s":"茯苓飲","t":"茯苓飲合半夏厚朴湯","k":"c","lab":"合方","note":"","w":"理気","wc":"tan"},{"s":"半夏厚朴湯","t":"茯苓飲合半夏厚朴湯","k":"c","lab":"合方","note":"","w":"健胃","wc":"ki"},{"s":"二陳湯","t":"温胆湯","k":"d","lab":"＋竹茹・枳実","note":"","w":"化痰","wc":"tan"},{"s":"温胆湯","t":"竹茹温胆湯","k":"d","lab":"＋柴胡・麦門冬・黄連・香附子・桔梗・人参","note":"","w":"清熱","wc":"netsu"},{"s":"二陳湯","t":"二朮湯","k":"d","lab":"＋朮・威霊仙・黄芩・香附子・天南星・羌活","note":"","w":"去湿","wc":"sui"},{"s":"二陳湯","t":"釣藤散","k":"d","lab":"＋石膏・釣藤鈎・麦門冬・菊花・人参・防風","note":"","w":"平肝","wc":"shin"},{"s":"抑肝散","t":"釣藤散","k":"r","lab":"釣藤鈎が共通（平肝）","note":"","w":null,"wc":null},{"s":"二陳湯","t":"平胃散","k":"r","lab":"陳皮・甘草・生姜が共通","note":"","w":null,"wc":null},{"s":"半夏厚朴湯","t":"香蘇散","k":"r","lab":"蘇葉・生姜が共通（気をめぐらす）","note":"","w":null,"wc":null},{"s":"香蘇散","t":"九味檳榔湯","k":"r","lab":"蘇葉・陳皮・甘草・生姜が共通","note":"","w":null,"wc":null},{"s":"平胃散","t":"五積散","k":"c","lab":"合方","note":"","w":"化痰","wc":"tan"},{"s":"二陳湯","t":"五積散","k":"c","lab":"合方","note":"","w":"健胃","wc":"ki"},{"s":"麻黄湯","t":"五積散","k":"r","lab":"麻黄・桂皮・甘草も含む","note":"","w":null,"wc":null},{"s":"四物湯","t":"五積散","k":"r","lab":"当帰・川芎・芍薬も含む","note":"","w":null,"wc":null},{"s":"二陳湯","t":"半夏白朮天麻湯","k":"r","lab":"二陳湯の骨格を含む","note":"","w":null,"wc":null},{"s":"桂枝茯苓丸","t":"桂枝茯苓丸加薏苡仁","k":"d","lab":"＋薏苡仁","note":"","w":"去湿","wc":"sui"},{"s":"調胃承気湯","t":"桃核承気湯","k":"d","lab":"＋桃仁・桂皮","note":"","w":"駆瘀血","wc":"oketsu"},{"s":"桂枝茯苓丸","t":"桃核承気湯","k":"r","lab":"桂皮・桃仁が共通（駆瘀血）","note":"","w":null,"wc":null},{"s":"調胃承気湯","t":"大黄牡丹皮湯","k":"d","lab":"＋冬瓜子・桃仁・牡丹皮 −甘草","note":"","w":"駆瘀血","wc":"oketsu"},{"s":"桂枝茯苓丸","t":"大黄牡丹皮湯","k":"r","lab":"桃仁・牡丹皮が共通","note":"","w":null,"wc":null},{"s":"大黄牡丹皮湯","t":"腸癰湯","k":"d","lab":"＋薏苡仁 −大黄・芒硝","note":"","w":"排膿","wc":"oketsu"},{"s":"大承気湯","t":"通導散","k":"d","lab":"＋当帰・甘草・紅花・蘇木・陳皮・木通","note":"","w":"駆瘀血","wc":"oketsu"},{"s":"四物湯","t":"通導散","k":"r","lab":"当帰（血をめぐらす）","note":"","w":null,"wc":null},{"s":"桃核承気湯","t":"治打撲一方","k":"r","lab":"桂皮・大黄・甘草が共通","note":"","w":null,"wc":null},{"s":"麦門冬湯","t":"温経湯","k":"r","lab":"麦門冬・半夏・人参・甘草が共通","note":"","w":null,"wc":null},{"s":"当帰建中湯","t":"温経湯","k":"r","lab":"当帰・桂皮・芍薬・甘草・生姜が共通","note":"","w":null,"wc":null},{"s":"呉茱萸湯","t":"温経湯","k":"r","lab":"呉茱萸・人参・生姜が共通","note":"","w":null,"wc":null},{"s":"四物湯","t":"芎帰調血飲","k":"d","lab":"＋朮・茯苓・陳皮・烏薬・香附子・牡丹皮・益母草・大棗・乾姜・甘草 −芍薬","note":"","w":"活血","wc":"ketsu"},{"s":"加味逍遙散","t":"女神散","k":"r","lab":"同じ血の道症（のぼせ・めまい）","note":"","w":null,"wc":null},{"s":"黄連解毒湯","t":"女神散","k":"r","lab":"黄連・黄芩が共通","note":"","w":null,"wc":null},{"s":"桂枝茯苓丸","t":"当帰芍薬散","k":"r","lab":"芍薬・茯苓が共通（虚証側の駆瘀血）","note":"","w":null,"wc":null},{"s":"六味丸","t":"八味地黄丸","k":"d","lab":"＋桂皮・附子","note":"","w":"温陽","wc":"on"},{"s":"八味地黄丸","t":"牛車腎気丸","k":"d","lab":"＋牛膝・車前子","note":"","w":"利水","wc":"sui"},{"s":"五苓散","t":"六味丸","k":"r","lab":"沢瀉・茯苓が共通（三瀉）","note":"","w":null,"wc":null},{"s":"甘草湯","t":"桔梗湯","k":"d","lab":"＋桔梗","note":"","w":"利咽","wc":"netsu"},{"s":"桔梗湯","t":"排膿散及湯","k":"d","lab":"＋大棗・芍薬・生姜・枳実","note":"","w":"排膿","wc":"oketsu"},{"s":"甘草湯","t":"芍薬甘草湯","k":"d","lab":"＋芍薬","note":"","w":"緩急","wc":"kan"},{"s":"芍薬甘草湯","t":"芍薬甘草附子湯","k":"d","lab":"＋附子","note":"","w":"温経","wc":"on"},{"s":"甘草湯","t":"甘麦大棗湯","k":"d","lab":"＋小麦・大棗","note":"","w":"安神","wc":"shin"},{"s":"桔梗湯","t":"桔梗石膏","k":"r","lab":"桔梗が共通（甘草⇔石膏）","note":"","w":null,"wc":null},{"s":"芍薬甘草湯","t":"桂枝加芍薬湯","k":"r","lab":"芍薬・甘草が骨格","note":"","w":null,"wc":null},{"s":"芍薬甘草湯","t":"四逆散","k":"r","lab":"芍薬・甘草が骨格","note":"","w":null,"wc":null},{"s":"白虎加人参湯","t":"辛夷清肺湯","k":"r","lab":"石膏・知母が共通","note":"","w":null,"wc":null},{"s":"黄連解毒湯","t":"辛夷清肺湯","k":"r","lab":"黄芩・山梔子が共通","note":"","w":null,"wc":null},{"s":"白虎加人参湯","t":"消風散","k":"r","lab":"石膏・知母・甘草が共通","note":"","w":null,"wc":null},{"s":"四物湯","t":"消風散","k":"r","lab":"当帰・地黄（血を補う）","note":"","w":null,"wc":null},{"s":"麻杏甘石湯","t":"白虎加人参湯","k":"r","lab":"石膏が共通","note":"","w":null,"wc":null},{"s":"越婢加朮湯","t":"白虎加人参湯","k":"r","lab":"石膏が共通","note":"","w":null,"wc":null},{"s":"木防已湯","t":"白虎加人参湯","k":"r","lab":"石膏・人参が共通","note":"","w":null,"wc":null},{"s":"小柴胡湯","t":"十味敗毒湯","k":"r","lab":"柴胡が共通","note":"","w":null,"wc":null},{"s":"荊芥連翹湯","t":"十味敗毒湯","k":"r","lab":"荊芥・防風・柴胡・桔梗が共通","note":"","w":null,"wc":null},{"s":"十味敗毒湯","t":"治頭瘡一方","k":"r","lab":"荊芥・防風・川芎・甘草が共通","note":"","w":null,"wc":null},{"s":"大黄甘草湯","t":"治頭瘡一方","k":"r","lab":"大黄・甘草が共通","note":"","w":null,"wc":null},{"s":"清上防風湯","t":"川芎茶調散","k":"r","lab":"川芎・荊芥・防風・白芷・薄荷が共通","note":"","w":null,"wc":null},{"s":"麻黄附子細辛湯","t":"立効散","k":"r","lab":"細辛が共通（痛み）","note":"","w":null,"wc":null},{"s":"升麻葛根湯","t":"立効散","k":"r","lab":"升麻が共通","note":"","w":null,"wc":null}],"CAT":{"hyo":["解表","#7E4A9E"],"wa":["和解","#2E7D6B"],"netsu":["清熱","#2F6FB0"],"ge":["瀉下","#7A5B3A"],"ki":["補気","#4E8F2E"],"ketsu":["補血","#C9711A"],"on":["温める","#B23A3A"],"sui":["利水","#2389B8"],"tan":["理気・化痰","#5F5FB0"],"oketsu":["駆瘀血","#A3365F"],"in":["滋陰・補腎","#3A7F8F"],"shin":["安神・疏肝","#B5487A"],"fu":["去風・止痛","#7C6A52"],"kan":["緩急・排膿","#8A7A12"]},"W2C":{"解表":"hyo","発汗":"hyo","解肌":"hyo","固表":"hyo","透疹":"hyo","通鼻":"hyo","和解":"wa","清熱":"netsu","清肺":"netsu","退黄":"netsu","利湿":"netsu","利咽":"netsu","瀉下":"ge","潤腸":"ge","補気":"ki","建中":"ki","昇提":"ki","健脾":"ki","生津":"ki","止瀉":"ki","健胃":"ki","補血":"ketsu","止血":"ketsu","活血":"ketsu","気血双補":"ketsu","温経":"on","温陽":"on","温中":"on","温裏":"on","利水":"sui","去湿":"sui","化飲":"sui","降逆":"sui","理気":"tan","化痰":"tan","止咳":"tan","和胃":"tan","熄風":"tan","止嘔":"tan","平喘":"tan","駆瘀血":"oketsu","排膿":"oketsu","滋陰":"in","補腎":"in","安神":"shin","平肝":"shin","疏肝":"shin","降圧":"shin","去風":"fu","去風湿":"fu","止痒":"fu","止痛":"fu","外用":"fu","緩急":"kan"},"HUBW":{"桂枝湯":"解表","麻黄湯":"発汗","小柴胡湯":"和解","四逆散":"疏肝","半夏瀉心湯":"和胃","黄連解毒湯":"清熱","大黄甘草湯":"瀉下","麦門冬湯":"滋陰","四君子湯":"補気","四物湯":"補血","人参湯":"温裏","五苓散":"利水","二陳湯":"化痰","桂枝茯苓丸":"駆瘀血","六味丸":"補腎","甘草湯":"緩急","白虎加人参湯":"清熱","十味敗毒湯":"去風"},"p3":{"桂枝湯":[-46.8,-80.8,86.4],"桂枝加葛根湯":[-20.9,-58.5,166.2],"桂枝加黄耆湯":[-128.2,-117.4,121.2],"桂枝加厚朴杏仁湯":[56.2,-141.5,127.4],"桂枝加竜骨牡蛎湯":[-45.8,-39.3,-14.9],"桂枝加朮附湯":[-97.2,-167.4,31.2],"桂枝加苓朮附湯":[-75.8,-145.2,-21.2],"桂枝加芍薬湯":[-57.7,-101.3,141.0],"桂枝加芍薬大黄湯":[50.6,5.7,118.9],"小建中湯":[-119.2,-110.4,63.3],"黄耆建中湯":[-174.9,-124.7,34.5],"当帰建中湯":[-74.6,-144.9,81.8],"桂麻各半湯":[52.7,-137.1,182.3],"桂芍知母湯":[11.4,-106.2,146.5],"当帰四逆加呉茱萸生姜湯":[-7.1,-170.5,60.1],"黄芩湯":[23.4,152.2,55.5],"麻黄湯":[125.2,-120.8,203.5],"葛根湯":[50.6,-76.4,190.7],"葛根湯加川芎辛夷":[75.5,-134.2,237.9],"葛根加朮附湯":[-12.5,-161.1,163.8],"升麻葛根湯":[8.1,103.9,199.5],"麻杏甘石湯":[167.3,17.0,189.3],"五虎湯":[156.8,94.9,203.5],"麻杏薏甘湯":[168.4,-67.8,198.1],"薏苡仁湯":[-20.9,-138.4,108.6],"神秘湯":[184.9,-126.3,192.0],"越婢湯":[205.5,65.0,214.7],"越婢加朮湯":[112.7,65.5,173.7],"小青竜湯":[27.2,-194.4,131.2],"苓甘姜味辛夏仁湯":[-27.5,-191.9,2.1],"麻黄附子細辛湯":[134.0,-210.2,191.7],"小柴胡湯":[12.7,108.0,16.5],"小柴胡湯加桔梗石膏":[64.0,109.4,62.4],"柴胡桂枝湯":[-15.2,26.9,73.5],"柴陥湯":[63.5,140.1,11.7],"柴朴湯":[40.8,10.7,61.3],"柴苓湯":[-34.7,29.1,-12.9],"柴胡加竜骨牡蛎湯":[-5.4,68.4,-47.1],"柴胡桂枝乾姜湯":[70.6,55.2,33.8],"大柴胡湯":[144.1,148.7,41.1],"大柴胡湯去大黄":[160.3,119.0,90.5],"乙字湯":[112.6,196.9,60.5],"四逆散":[107.2,141.7,87.4],"逍遙散":[-65.9,17.8,38.6],"加味逍遙散":[-45.0,88.9,-1.0],"抑肝散":[-94.1,-1.9,-12.6],"抑肝散加陳皮半夏":[-80.2,-72.7,12.4],"酸棗仁湯":[-77.8,61.6,-65.0],"半夏瀉心湯":[2.1,31.4,-88.4],"黄連湯":[-30.2,-107.7,-41.5],"黄連解毒湯":[165.2,203.7,36.2],"三黄瀉心湯":[192.3,231.7,-34.7],"温清飲":[20.5,148.7,-28.8],"柴胡清肝湯":[60.0,181.9,90.6],"荊芥連翹湯":[84.9,136.9,141.4],"竜胆瀉肝湯":[93.4,195.4,-89.0],"清上防風湯":[155.1,128.8,154.5],"梔子柏皮湯":[208.3,227.3,72.2],"茵蔯蒿湯":[208.9,183.7,-5.2],"三物黄芩湯":[53.2,200.8,-135.8],"大黄甘草湯":[177.4,188.1,-92.5],"調胃承気湯":[216.1,215.4,-132.3],"大承気湯":[231.0,163.8,-73.8],"麻子仁丸":[173.5,75.8,29.9],"潤腸湯":[138.3,90.9,-88.8],"防風通聖散":[157.9,175.2,95.3],"麦門冬湯":[-183.1,47.7,-155.2],"滋陰降火湯":[-104.1,134.5,-153.9],"滋陰至宝湯":[-88.8,115.1,20.6],"清肺湯":[-34.4,121.4,-65.8],"炙甘草湯":[-194.9,-6.2,-131.6],"四君子湯":[-193.8,-81.5,-133.6],"六君子湯":[-86.0,-88.0,-49.0],"補中益気湯":[-183.6,-28.4,-69.3],"清暑益気湯":[-187.7,3.6,-192.1],"帰脾湯":[-210.3,-104.9,-194.1],"加味帰脾湯":[-138.8,8.5,-154.3],"啓脾湯":[-108.7,-44.1,-166.8],"茯苓飲":[-76.6,-39.5,-114.0],"参蘇飲":[29.5,-46.0,94.2],"半夏白朮天麻湯":[-40.2,-57.3,-74.5],"清心蓮子飲":[-160.8,131.9,-130.9],"八珍湯":[-144.5,-39.3,-114.2],"十全大補湯":[-166.0,-84.7,-79.5],"人参養栄湯":[-158.0,-104.6,-169.5],"四物湯":[-102.4,15.0,-96.7],"芎帰膠艾湯":[-167.3,-47.6,-170.1],"当帰飲子":[-146.0,-46.8,-13.8],"七物降下湯":[-138.1,70.6,-77.0],"疎経活血湯":[-10.6,-9.8,23.6],"大防風湯":[-174.1,-144.6,-121.8],"当帰芍薬散":[-105.7,-36.8,-60.6],"当帰芍薬散加附子":[-109.2,-86.4,-101.5],"人参湯":[-210.5,-175.7,-179.5],"附子理中湯":[-237.2,-227.8,-197.6],"桂枝人参湯":[-185.0,-201.2,-99.3],"苓姜朮甘湯":[-149.7,-174.1,-169.7],"大建中湯":[-177.6,-225.6,-190.1],"当帰湯":[-123.0,-189.8,-102.8],"呉茱萸湯":[-202.7,-210.8,-243.3],"安中散":[-23.7,-227.8,52.3],"五苓散":[-54.8,-1.3,-59.7],"四苓湯":[-50.6,32.9,-121.3],"茵蔯五苓散":[21.3,22.1,-31.3],"胃苓湯":[16.2,-42.7,-23.3],"猪苓湯":[-13.1,119.6,-160.9],"猪苓湯合四物湯":[-80.9,62.3,-163.2],"五淋散":[36.7,171.5,-84.2],"苓桂朮甘湯":[-121.6,-119.3,3.1],"真武湯":[-137.8,-135.8,-75.1],"防已黄耆湯":[-146.0,15.1,-51.5],"木防已湯":[7.4,84.3,73.2],"小半夏加茯苓湯":[19.8,-83.9,-60.6],"二陳湯":[47.4,-84.5,-6.9],"半夏厚朴湯":[89.6,-112.2,83.2],"茯苓飲合半夏厚朴湯":[-6.6,-84.5,14.6],"温胆湯":[84.4,-1.2,14.0],"竹茹温胆湯":[48.6,74.2,-18.8],"二朮湯":[90.3,-53.0,77.8],"釣藤散":[-50.6,73.9,54.8],"平胃散":[48.4,-155.3,-15.0],"香蘇散":[139.5,-148.8,153.3],"九味檳榔湯":[194.8,-87.6,145.7],"五積散":[29.4,-126.5,74.8],"桂枝茯苓丸":[74.4,-8.9,-45.6],"桂枝茯苓丸加薏苡仁":[109.1,37.3,-26.2],"桃核承気湯":[181.0,134.5,-61.3],"大黄牡丹皮湯":[207.4,179.1,-179.8],"腸癰湯":[198.3,136.6,-118.0],"通導散":[195.0,75.8,-70.1],"治打撲一方":[160.1,-67.4,99.7],"温経湯":[-102.3,-121.7,-149.6],"芎帰調血飲":[-50.8,-92.5,-121.9],"女神散":[37.2,-46.6,33.0],"六味丸":[-135.7,85.4,-223.3],"八味地黄丸":[-133.1,-14.9,-216.1],"牛車腎気丸":[-82.1,17.7,-206.0],"甘草湯":[9.5,46.2,21.6],"桔梗湯":[123.7,15.8,141.7],"排膿散及湯":[117.2,88.5,116.2],"桔梗石膏":[175.3,185.9,151.5],"芍薬甘草湯":[-105.6,59.6,40.2],"芍薬甘草附子湯":[-84.4,-142.9,-95.9],"甘麦大棗湯":[-176.8,104.3,-182.1],"白虎加人参湯":[-66.0,165.8,-42.9],"辛夷清肺湯":[99.9,214.5,119.1],"消風散":[21.7,129.9,112.8],"十味敗毒湯":[77.2,-9.6,173.6],"治頭瘡一方":[165.9,61.3,144.0],"川芎茶調散":[102.8,-52.7,213.8],"立効散":[129.1,46.6,227.4],"紫雲膏":[-132.4,77.6,-137.9]},"axlen":262.7,"hubpos":{"A":[1611,635],"B":[1374,243],"C":[785,956],"D":[1660,420],"E":[1364,1020],"F":[815,236],"G":[383,277],"H":[1349,481],"I":[500,841],"J":[633,416],"K":[1409,805],"L":[909,529],"N":[1097,893],"O":[585,631],"P":[861,744],"R":[160,120],"S":[1167,660],"T":[1091,349]},"hublinks":[{"a":"A","b":"H","items":[{"n":"炙甘草湯","k":"d"}]},{"a":"A","b":"B","items":[{"n":"桂麻各半湯","k":"c"},{"n":"葛根湯","k":"d"}]},{"a":"A","b":"C","items":[{"n":"柴胡桂枝湯","k":"c"}]},{"a":"C","b":"N","items":[{"n":"柴朴湯","k":"c"}]},{"a":"C","b":"L","items":[{"n":"柴苓湯","k":"c"}]},{"a":"C","b":"E","items":[{"n":"半夏瀉心湯","k":"d"}]},{"a":"F","b":"J","items":[{"n":"温清飲","k":"c"}]},{"a":"G","b":"R","items":[{"n":"大黄甘草湯","k":"d"}]},{"a":"H","b":"J","items":[{"n":"滋陰降火湯","k":"d"}]},{"a":"D","b":"H","items":[{"n":"滋陰至宝湯","k":"d"}]},{"a":"I","b":"N","items":[{"n":"六君子湯","k":"c"},{"n":"茯苓飲合半夏厚朴湯","k":"c"}]},{"a":"I","b":"J","items":[{"n":"八珍湯","k":"c"},{"n":"大防風湯","k":"d"}]},{"a":"J","b":"L","items":[{"n":"猪苓湯合四物湯","k":"c"}]},{"a":"L","b":"N","items":[{"n":"胃苓湯","k":"c"}]},{"a":"G","b":"O","items":[{"n":"桃核承気湯","k":"d"},{"n":"大黄牡丹皮湯","k":"d"},{"n":"通導散","k":"d"}]},{"a":"J","b":"O","items":[{"n":"芎帰調血飲","k":"d"}]}],"rellinks":[{"a":"A","b":"K","items":[["小建中湯","大建中湯","膠飴が共通（建中湯）"],["桂枝湯","安中散","桂皮・甘草が共通"]]},{"a":"E","b":"K","items":[["人参湯","半夏瀉心湯","人参・乾姜・甘草（人参湯の骨格）が共通"]]},{"a":"L","b":"P","items":[["五苓散","六味丸","沢瀉・茯苓が共通（三瀉）"]]},{"a":"B","b":"S","items":[["麻杏甘石湯","白虎加人参湯","石膏が共通"],["越婢加朮湯","白虎加人参湯","石膏が共通"]]},{"a":"H","b":"S","items":[["麦門冬湯","白虎加人参湯","人参・甘草・粳米が共通"]]},{"a":"F","b":"T","items":[["荊芥連翹湯","十味敗毒湯","荊芥・防風・柴胡・桔梗が共通"],["清上防風湯","川芎茶調散","川芎・荊芥・防風・白芷・薄荷が共通"]]},{"a":"B","b":"T","items":[["麻黄附子細辛湯","立効散","細辛が共通（痛み）"],["升麻葛根湯","立効散","升麻が共通"]]}],"counts":{"A":16,"B":14,"C":11,"D":5,"E":2,"F":10,"G":6,"H":5,"I":13,"J":8,"K":8,"L":11,"N":11,"O":10,"P":3,"R":7,"S":3,"T":5},"par":{"桂枝加葛根湯":"桂枝湯","桂枝加黄耆湯":"桂枝湯","桂枝加厚朴杏仁湯":"桂枝湯","桂枝加竜骨牡蛎湯":"桂枝湯","桂枝加朮附湯":"桂枝湯","桂芍知母湯":"桂枝湯","当帰四逆加呉茱萸生姜湯":"桂枝湯","黄芩湯":"桂枝湯","桂枝加苓朮附湯":"桂枝加朮附湯","桂枝加芍薬湯":"桂枝湯","桂枝加芍薬大黄湯":"桂枝加芍薬湯","小建中湯":"桂枝加芍薬湯","黄耆建中湯":"小建中湯","当帰建中湯":"桂枝加芍薬湯","葛根湯加川芎辛夷":"葛根湯","葛根加朮附湯":"葛根湯","升麻葛根湯":"葛根湯","麻杏甘石湯":"麻黄湯","五虎湯":"麻杏甘石湯","麻杏薏甘湯":"麻黄湯","薏苡仁湯":"麻黄湯","神秘湯":"麻黄湯","越婢湯":"麻黄湯","越婢加朮湯":"越婢湯","小青竜湯":"麻黄湯","苓甘姜味辛夏仁湯":"小青竜湯","麻黄附子細辛湯":"麻黄湯","小柴胡湯加桔梗石膏":"小柴胡湯","柴陥湯":"小柴胡湯","柴胡加竜骨牡蛎湯":"小柴胡湯","柴胡桂枝乾姜湯":"小柴胡湯","大柴胡湯":"小柴胡湯","大柴胡湯去大黄":"大柴胡湯","逍遙散":"四逆散","加味逍遙散":"逍遙散","抑肝散":"逍遙散","抑肝散加陳皮半夏":"抑肝散","黄連湯":"半夏瀉心湯","柴胡清肝湯":"温清飲","荊芥連翹湯":"温清飲","竜胆瀉肝湯":"温清飲","三黄瀉心湯":"黄連解毒湯","清上防風湯":"黄連解毒湯","梔子柏皮湯":"黄連解毒湯","茵蔯蒿湯":"梔子柏皮湯","調胃承気湯":"大黄甘草湯","大承気湯":"調胃承気湯","麻子仁丸":"大承気湯","潤腸湯":"麻子仁丸","防風通聖散":"調胃承気湯","半夏白朮天麻湯":"六君子湯","参蘇飲":"六君子湯","補中益気湯":"四君子湯","清暑益気湯":"補中益気湯","帰脾湯":"四君子湯","加味帰脾湯":"帰脾湯","啓脾湯":"四君子湯","茯苓飲":"四君子湯","十全大補湯":"八珍湯","人参養栄湯":"八珍湯","芎帰膠艾湯":"四物湯","当帰飲子":"四物湯","七物降下湯":"四物湯","疎経活血湯":"四物湯","当帰芍薬散":"四物湯","当帰芍薬散加附子":"当帰芍薬散","附子理中湯":"人参湯","桂枝人参湯":"人参湯","苓姜朮甘湯":"人参湯","当帰湯":"大建中湯","四苓湯":"五苓散","茵蔯五苓散":"五苓散","猪苓湯":"四苓湯","苓桂朮甘湯":"五苓散","二陳湯":"小半夏加茯苓湯","半夏厚朴湯":"小半夏加茯苓湯","温胆湯":"二陳湯","竹茹温胆湯":"温胆湯","二朮湯":"二陳湯","釣藤散":"二陳湯","桂枝茯苓丸加薏苡仁":"桂枝茯苓丸","腸癰湯":"大黄牡丹皮湯","八味地黄丸":"六味丸","牛車腎気丸":"八味地黄丸","桔梗湯":"甘草湯","排膿散及湯":"桔梗湯","芍薬甘草湯":"甘草湯","芍薬甘草附子湯":"芍薬甘草湯","甘麦大棗湯":"甘草湯","桂麻各半湯":"桂枝湯","柴胡桂枝湯":"小柴胡湯","柴朴湯":"小柴胡湯","柴苓湯":"小柴胡湯","温清飲":"黄連解毒湯","六君子湯":"四君子湯","八珍湯":"四君子湯","猪苓湯合四物湯":"猪苓湯","胃苓湯":"五苓散","茯苓飲合半夏厚朴湯":"半夏厚朴湯","五積散":"平胃散","葛根湯":"麻黄湯","乙字湯":"小柴胡湯","酸棗仁湯":"抑肝散","三物黄芩湯":"黄連解毒湯","滋陰降火湯":"麦門冬湯","滋陰至宝湯":"麦門冬湯","清肺湯":"麦門冬湯","炙甘草湯":"麦門冬湯","清心蓮子飲":"四君子湯","大建中湯":"人参湯","呉茱萸湯":"人参湯","安中散":"人参湯","真武湯":"五苓散","五淋散":"猪苓湯","防已黄耆湯":"五苓散","木防已湯":"防已黄耆湯","平胃散":"二陳湯","香蘇散":"半夏厚朴湯","九味檳榔湯":"香蘇散","桃核承気湯":"桂枝茯苓丸","大黄牡丹皮湯":"桂枝茯苓丸","治打撲一方":"桃核承気湯","桔梗石膏":"桔梗湯","辛夷清肺湯":"白虎加人参湯","消風散":"白虎加人参湯","治頭瘡一方":"十味敗毒湯"},"T1":{"A":{"name":"桂枝湯類","parent":"桂枝湯","cols":[["桂皮",15,1],["大棗",15,1],["芍薬",16,1],["生姜",15,1],["甘草",16,0],["朮",3,0],["附子",3,0],["当帰",2,0],["杏仁",2,0],["膠飴",2,0],["麻黄",2,0],["黄耆",2,0]],"rows":["桂枝湯","桂枝加芍薬湯","当帰建中湯","桂枝加芍薬大黄湯","桂枝加黄耆湯","桂枝加葛根湯","小建中湯","桂枝加朮附湯","桂麻各半湯","桂枝加厚朴杏仁湯","黄耆建中湯","桂枝加竜骨牡蛎湯","桂枝加苓朮附湯","当帰四逆加呉茱萸生姜湯","黄芩湯","桂芍知母湯"],"act":{"桂枝湯":"解表","桂枝加芍薬湯":"緩急","当帰建中湯":"補血","桂枝加芍薬大黄湯":"瀉下","桂枝加黄耆湯":"固表","桂枝加葛根湯":"解肌","小建中湯":"建中","桂枝加朮附湯":"温経","桂麻各半湯":"発汗","桂枝加厚朴杏仁湯":"止咳","黄耆建中湯":"補気","桂枝加竜骨牡蛎湯":"安神","桂枝加苓朮附湯":"利水","当帰四逆加呉茱萸生姜湯":"温経","黄芩湯":"清熱","桂芍知母湯":"去風湿"}},"B":{"name":"麻黄剤","parent":"麻黄湯","cols":[["麻黄",12,1],["杏仁",6,1],["甘草",13,1],["桂皮",6,1],["芍薬",6,0],["生姜",5,0],["大棗",4,0],["葛根",4,0],["朮",3,0],["石膏",3,0],["細辛",3,0],["乾姜",2,0],["五味子",2,0],["半夏",2,0],["薏苡仁",2,0],["附子",2,0]],"rows":["麻黄湯","麻杏甘石湯","麻杏薏甘湯","五虎湯","神秘湯","葛根湯","薏苡仁湯","小青竜湯","葛根加朮附湯","葛根湯加川芎辛夷","越婢加朮湯","麻黄附子細辛湯","苓甘姜味辛夏仁湯","升麻葛根湯"],"act":{"麻黄湯":"発汗","麻杏甘石湯":"清肺","麻杏薏甘湯":"去湿","五虎湯":"止咳","神秘湯":"理気","葛根湯":"発汗","薏苡仁湯":"去湿","小青竜湯":"化飲","葛根加朮附湯":"温経","葛根湯加川芎辛夷":"通鼻","越婢加朮湯":"利水","麻黄附子細辛湯":"温経","苓甘姜味辛夏仁湯":"化飲","升麻葛根湯":"透疹"}},"C":{"name":"柴胡剤","parent":"小柴胡湯","cols":[["柴胡",11,1],["黄芩",11,1],["半夏",9,1],["大棗",9,1],["生姜",9,0],["甘草",8,0],["人参",7,0],["桂皮",4,0],["芍薬",3,0],["茯苓",3,0],["大黄",2,0],["枳実",2,0],["牡蛎",2,0]],"rows":["小柴胡湯","柴胡桂枝湯","小柴胡湯加桔梗石膏","柴陥湯","柴朴湯","大柴胡湯去大黄","柴胡加竜骨牡蛎湯","柴苓湯","大柴胡湯","乙字湯","柴胡桂枝乾姜湯"],"act":{"小柴胡湯":"和解","柴胡桂枝湯":"和解","小柴胡湯加桔梗石膏":"利咽","柴陥湯":"化痰","柴朴湯":"理気","大柴胡湯去大黄":"理気","柴胡加竜骨牡蛎湯":"安神","柴苓湯":"利水","大柴胡湯":"瀉下","乙字湯":"和解","柴胡桂枝乾姜湯":"安神"}},"D":{"name":"疏肝・安神","parent":"四逆散","cols":[["釣藤鈎",2,1],["柴胡",4,1],["川芎",3,1],["茯苓",4,1],["甘草",5,0],["当帰",3,0],["朮",3,0],["芍薬",2,0]],"rows":["四逆散","加味逍遙散","抑肝散","抑肝散加陳皮半夏","酸棗仁湯"],"act":{"四逆散":"疏肝","加味逍遙散":"清熱","抑肝散":"平肝","抑肝散加陳皮半夏":"化痰","酸棗仁湯":"疏肝"}},"E":{"name":"瀉心湯類","parent":"半夏瀉心湯","cols":[["黄連",2,1],["乾姜",2,1],["半夏",2,1],["人参",2,1],["大棗",2,0],["甘草",2,0]],"rows":["半夏瀉心湯","黄連湯"],"act":{"半夏瀉心湯":"和胃","黄連湯":"温中"}},"F":{"name":"黄連解毒湯類","parent":"黄連解毒湯","cols":[["山梔子",8,1],["黄連",6,1],["黄柏",5,1],["黄芩",8,1],["地黄",5,0],["甘草",5,0],["川芎",4,0],["当帰",4,0],["桔梗",3,0],["芍薬",3,0],["薄荷",3,0],["連翹",3,0],["大黄",2,0],["枳実",2,0],["柴胡",2,0],["白芷",2,0],["荊芥",2,0],["防風",2,0]],"rows":["黄連解毒湯","温清飲","梔子柏皮湯","三黄瀉心湯","柴胡清肝湯","荊芥連翹湯","清上防風湯","竜胆瀉肝湯","茵蔯蒿湯","三物黄芩湯"],"act":{"黄連解毒湯":"清熱","温清飲":"補血","梔子柏皮湯":"利湿","三黄瀉心湯":"瀉下","柴胡清肝湯":"清熱","荊芥連翹湯":"清熱","清上防風湯":"去風","竜胆瀉肝湯":"清熱","茵蔯蒿湯":"退黄","三物黄芩湯":"清熱"}},"G":{"name":"承気湯類","parent":"大黄甘草湯","cols":[["大黄",6,1],["芒硝",3,1],["厚朴",3,1],["枳実",3,1],["甘草",4,0],["当帰",2,0],["杏仁",2,0],["芍薬",2,0],["麻子仁",2,0],["黄芩",2,0]],"rows":["大黄甘草湯","調胃承気湯","大承気湯","麻子仁丸","潤腸湯","防風通聖散"],"act":{"大黄甘草湯":"瀉下","調胃承気湯":"瀉下","大承気湯":"理気","麻子仁丸":"潤腸","潤腸湯":"潤腸","防風通聖散":"解表"}},"H":{"name":"麦門冬湯類（滋陰）","parent":"麦門冬湯","cols":[["麦門冬",5,1],["天門冬",2,1],["貝母",2,1],["知母",2,1],["甘草",5,0],["大棗",3,0],["当帰",3,0],["陳皮",3,0],["人参",2,0],["地黄",2,0],["朮",2,0],["生姜",2,0],["芍薬",2,0],["茯苓",2,0]],"rows":["麦門冬湯","炙甘草湯","清肺湯","滋陰降火湯","滋陰至宝湯"],"act":{"麦門冬湯":"滋陰","炙甘草湯":"滋陰","清肺湯":"滋陰","滋陰降火湯":"滋陰","滋陰至宝湯":"滋陰"}},"I":{"name":"四君子湯類（補気）","parent":"四君子湯","cols":[["人参",13,1],["黄耆",8,1],["朮",11,1],["陳皮",8,1],["甘草",11,0],["茯苓",11,0],["生姜",8,0],["大棗",6,0],["当帰",6,0],["半夏",3,0],["木香",3,0],["遠志",3,0],["五味子",2,0],["地黄",2,0],["枳実",2,0],["柴胡",2,0],["桂皮",2,0],["沢瀉",2,0],["竜眼肉",2,0],["芍薬",2,0],["蓮肉",2,0],["酸棗仁",2,0],["麦門冬",2,0],["黄柏",2,0]],"rows":["四君子湯","六君子湯","茯苓飲","帰脾湯","補中益気湯","加味帰脾湯","十全大補湯","啓脾湯","参蘇飲","半夏白朮天麻湯","人参養栄湯","清暑益気湯","清心蓮子飲"],"act":{"四君子湯":"補気","六君子湯":"化痰","茯苓飲":"理気","帰脾湯":"安神","補中益気湯":"昇提","加味帰脾湯":"清熱","十全大補湯":"気血双補","啓脾湯":"止瀉","参蘇飲":"解表","半夏白朮天麻湯":"熄風","人参養栄湯":"気血双補","清暑益気湯":"生津","清心蓮子飲":"補気"}},"J":{"name":"四物湯類（補血）","parent":"四物湯","cols":[["川芎",8,1],["当帰",8,1],["地黄",6,1],["芍薬",8,1],["朮",4,0],["甘草",4,0],["茯苓",3,0],["防風",3,0],["黄耆",3,0],["沢瀉",2,0],["牛膝",2,0],["羌活",2,0],["附子",2,0]],"rows":["四物湯","芎帰膠艾湯","七物降下湯","当帰芍薬散","当帰飲子","当帰芍薬散加附子","大防風湯","疎経活血湯"],"act":{"四物湯":"補血","芎帰膠艾湯":"止血","七物降下湯":"降圧","当帰芍薬散":"利水","当帰飲子":"止痒","当帰芍薬散加附子":"温経","大防風湯":"去風湿","疎経活血湯":"去風湿"}},"K":{"name":"人参湯類（温裏）","parent":"人参湯","cols":[["乾姜",6,1],["人参",6,1],["朮",4,1],["甘草",6,0],["桂皮",3,0],["山椒",2,0]],"rows":["人参湯","桂枝人参湯","附子理中湯","苓姜朮甘湯","大建中湯","当帰湯","呉茱萸湯","安中散"],"act":{"人参湯":"温裏","桂枝人参湯":"解表","附子理中湯":"温陽","苓姜朮甘湯":"利水","大建中湯":"温裏","当帰湯":"止痛","呉茱萸湯":"温裏","安中散":"温裏"}},"L":{"name":"五苓散類（利水）","parent":"五苓散","cols":[["猪苓",6,1],["沢瀉",7,1],["茯苓",9,1],["朮",7,1],["桂皮",5,0],["甘草",4,0],["滑石",3,0],["生姜",3,0],["芍薬",3,0],["地黄",2,0],["大棗",2,0],["当帰",2,0],["防已",2,0],["阿膠",2,0]],"rows":["五苓散","四苓湯","茵蔯五苓散","胃苓湯","苓桂朮甘湯","猪苓湯","猪苓湯合四物湯","真武湯","五淋散","木防已湯","防已黄耆湯"],"act":{"五苓散":"利水","四苓湯":"利水","茵蔯五苓散":"退黄","胃苓湯":"健胃","苓桂朮甘湯":"降逆","猪苓湯":"清熱","猪苓湯合四物湯":"補血","真武湯":"利水","五淋散":"利水","木防已湯":"利水","防已黄耆湯":"利水"}},"N":{"name":"二陳湯類（化痰・理気）","parent":"二陳湯","cols":[["陳皮",9,1],["半夏",8,1],["生姜",11,1],["厚朴",5,1],["甘草",8,0],["茯苓",8,0],["朮",4,0],["蘇葉",4,0],["人参",3,0],["枳実",3,0],["香附子",3,0],["大棗",2,0],["桂皮",2,0],["桔梗",2,0],["麦門冬",2,0]],"rows":["二陳湯","小半夏加茯苓湯","半夏厚朴湯","茯苓飲合半夏厚朴湯","二朮湯","釣藤散","香蘇散","平胃散","竹茹温胆湯","五積散","九味檳榔湯"],"act":{"二陳湯":"化痰","小半夏加茯苓湯":"化痰","半夏厚朴湯":"理気","茯苓飲合半夏厚朴湯":"理気","二朮湯":"去湿","釣藤散":"平肝","香蘇散":"化痰","平胃散":"化痰","竹茹温胆湯":"清熱","五積散":"化痰","九味檳榔湯":"化痰"}},"O":{"name":"桂枝茯苓丸類（駆瘀血）","parent":"桂枝茯苓丸","cols":[["桃仁",5,1],["牡丹皮",6,1],["大黄",4,1],["桂皮",6,1],["甘草",6,0],["川芎",4,0],["当帰",4,0],["芍薬",3,0],["芒硝",3,0],["茯苓",3,0],["丁子",2,0],["人参",2,0],["冬瓜子",2,0],["朮",2,0],["薏苡仁",2,0],["陳皮",2,0],["香附子",2,0]],"rows":["桂枝茯苓丸","桂枝茯苓丸加薏苡仁","腸癰湯","大黄牡丹皮湯","桃核承気湯","温経湯","芎帰調血飲","治打撲一方","女神散","通導散"],"act":{"桂枝茯苓丸":"駆瘀血","桂枝茯苓丸加薏苡仁":"去湿","腸癰湯":"排膿","大黄牡丹皮湯":"駆瘀血","桃核承気湯":"駆瘀血","温経湯":"駆瘀血","芎帰調血飲":"活血","治打撲一方":"駆瘀血","女神散":"駆瘀血","通導散":"駆瘀血"}},"P":{"name":"地黄丸類（補腎）","parent":"六味丸","cols":[["山茱萸",3,1],["山薬",3,1],["牡丹皮",3,1],["沢瀉",3,1],["地黄",3,0],["茯苓",3,0],["桂皮",2,0],["附子",2,0]],"rows":["六味丸","八味地黄丸","牛車腎気丸"],"act":{"六味丸":"補腎","八味地黄丸":"温陽","牛車腎気丸":"利水"}},"R":{"name":"甘草湯類","parent":"甘草湯","cols":[["桔梗",3,1],["甘草",6,1],["芍薬",3,1],["大棗",2,0]],"rows":["甘草湯","芍薬甘草湯","桔梗湯","芍薬甘草附子湯","甘麦大棗湯","排膿散及湯","桔梗石膏"],"act":{"甘草湯":"緩急","芍薬甘草湯":"緩急","桔梗湯":"利咽","芍薬甘草附子湯":"温経","甘麦大棗湯":"安神","排膿散及湯":"排膿","桔梗石膏":"緩急"}},"S":{"name":"石膏剤（清熱）","parent":"白虎加人参湯","cols":[["知母",3,1],["石膏",3,1],["甘草",2,0]],"rows":["白虎加人参湯","辛夷清肺湯","消風散"],"act":{"白虎加人参湯":"清熱","辛夷清肺湯":"清熱","消風散":"清熱"}},"T":{"name":"去風・皮膚・外用","parent":"十味敗毒湯","cols":[["防風",4,1],["荊芥",3,1],["川芎",3,1],["甘草",4,1]],"rows":["十味敗毒湯","治頭瘡一方","川芎茶調散","立効散","紫雲膏"],"act":{"十味敗毒湯":"去風","治頭瘡一方":"去風","川芎茶調散":"去風","立効散":"去風","紫雲膏":"去風"}}}};
+const SHO={"桂枝湯":{"kj":["虚"],"kn":["寒"],"hr":["表"],"ki":["気逆"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"桂枝加葛根湯":{"kj":["虚","中間"],"kn":["寒"],"hr":["表"],"ki":["気逆"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"桂枝加黄耆湯":{"kj":["虚"],"kn":["寒"],"hr":["表"],"ki":["気虚"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"桂枝加厚朴杏仁湯":{"kj":["虚"],"kn":["寒"],"hr":["表"],"ki":["気滞"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"桂枝加竜骨牡蛎湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":["気逆"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"桂枝加朮附湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"桂枝加苓朮附湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"桂枝加芍薬湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"桂枝加芍薬大黄湯":{"kj":["虚","中間"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"小建中湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"黄耆建中湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"当帰建中湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"桂麻各半湯":{"kj":["虚","中間"],"kn":["寒"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"桂芍知母湯":{"kj":["虚","中間"],"kn":["寒"],"hr":["表"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"当帰四逆加呉茱萸生姜湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"黄芩湯":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"麻黄湯":{"kj":["実"],"kn":["寒"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"葛根湯":{"kj":["実"],"kn":["寒"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"葛根湯加川芎辛夷":{"kj":["実"],"kn":["寒"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"葛根加朮附湯":{"kj":["中間"],"kn":["寒"],"hr":["表"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"升麻葛根湯":{"kj":["中間"],"kn":["熱"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"麻杏甘石湯":{"kj":["実"],"kn":["熱"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"五虎湯":{"kj":["実"],"kn":["熱"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"麻杏薏甘湯":{"kj":["中間"],"kn":["中間"],"hr":["表"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"薏苡仁湯":{"kj":["中間"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"神秘湯":{"kj":["実"],"kn":["中間"],"hr":["表"],"ki":["気滞"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"越婢湯":{"kj":["実"],"kn":["熱"],"hr":["表"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"越婢加朮湯":{"kj":["実"],"kn":["熱"],"hr":["表"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"小青竜湯":{"kj":["中間","実"],"kn":["寒"],"hr":["表"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"苓甘姜味辛夏仁湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"麻黄附子細辛湯":{"kj":["虚"],"kn":["寒"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"小柴胡湯":{"kj":["中間"],"kn":["熱"],"hr":["半表半裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"小柴胡湯加桔梗石膏":{"kj":["中間"],"kn":["熱"],"hr":["半表半裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"柴胡桂枝湯":{"kj":["中間"],"kn":["中間"],"hr":["半表半裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"柴陥湯":{"kj":["中間"],"kn":["熱"],"hr":["半表半裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"柴朴湯":{"kj":["中間"],"kn":["中間"],"hr":["半表半裏"],"ki":["気滞"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"柴苓湯":{"kj":["中間"],"kn":["中間"],"hr":["半表半裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"柴胡加竜骨牡蛎湯":{"kj":["実"],"kn":["熱"],"hr":["半表半裏"],"ki":["気逆"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"柴胡桂枝乾姜湯":{"kj":["虚"],"kn":["中間"],"hr":["半表半裏"],"ki":[],"ketsu":[],"sui":["津液不足"],"fx":[],"st":"draft"},"大柴胡湯":{"kj":["実"],"kn":["熱"],"hr":["半表半裏"],"ki":["気滞"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"大柴胡湯去大黄":{"kj":["実"],"kn":["熱"],"hr":["半表半裏"],"ki":["気滞"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"乙字湯":{"kj":["中間","実"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"四逆散":{"kj":["中間"],"kn":["中間"],"hr":["半表半裏"],"ki":["気滞"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"逍遙散":{"kj":["虚"],"kn":["中間"],"hr":["半表半裏"],"ki":["気滞"],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"加味逍遙散":{"kj":["虚"],"kn":["熱"],"hr":["半表半裏"],"ki":["気滞"],"ketsu":["血虚","瘀血"],"sui":[],"fx":[],"st":"draft"},"抑肝散":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":["気逆"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"抑肝散加陳皮半夏":{"kj":["虚","中間"],"kn":["中間"],"hr":["裏"],"ki":["気逆"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"酸棗仁湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"半夏瀉心湯":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"黄連湯":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"黄連解毒湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"三黄瀉心湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"温清飲":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"柴胡清肝湯":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"荊芥連翹湯":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"竜胆瀉肝湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"清上防風湯":{"kj":["実"],"kn":["熱"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"梔子柏皮湯":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"茵蔯蒿湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"三物黄芩湯":{"kj":["虚","中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["津液不足"],"fx":[],"st":"draft"},"大黄甘草湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"調胃承気湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"大承気湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":["気滞"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"麻子仁丸":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["津液不足"],"fx":[],"st":"draft"},"潤腸湯":{"kj":["虚","中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":["津液不足"],"fx":[],"st":"draft"},"防風通聖散":{"kj":["実"],"kn":["熱"],"hr":["表","裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"麦門冬湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":["気逆"],"ketsu":[],"sui":["津液不足"],"fx":[],"st":"draft"},"滋陰降火湯":{"kj":["虚"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["津液不足"],"fx":[],"st":"draft"},"滋陰至宝湯":{"kj":["虚"],"kn":["熱"],"hr":["裏"],"ki":["気滞"],"ketsu":[],"sui":["津液不足"],"fx":[],"st":"draft"},"清肺湯":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"炙甘草湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":["気虚"],"ketsu":["血虚"],"sui":["津液不足"],"fx":[],"st":"draft"},"四君子湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"六君子湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"補中益気湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"清暑益気湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":["津液不足"],"fx":[],"st":"draft"},"帰脾湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚"],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"加味帰脾湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":["気虚"],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"啓脾湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"茯苓飲":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":["気虚","気滞"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"参蘇飲":{"kj":["虚"],"kn":["中間"],"hr":["表","裏"],"ki":["気虚","気滞"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"半夏白朮天麻湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"清心蓮子飲":{"kj":["虚"],"kn":["熱"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":["津液不足"],"fx":[],"st":"draft"},"八珍湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":["気虚"],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"十全大補湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚"],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"人参養栄湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚"],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"四物湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":["血虚","瘀血"],"sui":[],"fx":[],"st":"draft"},"芎帰膠艾湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"当帰飲子":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":["津液不足"],"fx":[],"st":"draft"},"七物降下湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"疎経活血湯":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":["血虚","瘀血"],"sui":["水滞"],"fx":[],"st":"draft"},"大防風湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚"],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"当帰芍薬散":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":["血虚","瘀血"],"sui":["水滞"],"fx":[],"st":"draft"},"当帰芍薬散加附子":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":["水滞"],"fx":[],"st":"draft"},"人参湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"附子理中湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"桂枝人参湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚","気逆"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"苓姜朮甘湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"大建中湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"当帰湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚","気滞"],"ketsu":["血虚"],"sui":[],"fx":[],"st":"draft"},"呉茱萸湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気虚","気逆"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"安中散":{"kj":["虚","中間"],"kn":["寒"],"hr":["裏"],"ki":["気滞"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"五苓散":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"四苓湯":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"茵蔯五苓散":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"胃苓湯":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":["気滞"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"猪苓湯":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"猪苓湯合四物湯":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":["血虚"],"sui":["水滞"],"fx":[],"st":"draft"},"五淋散":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"苓桂朮甘湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気逆"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"真武湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"防已黄耆湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"木防已湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"小半夏加茯苓湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気逆"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"二陳湯":{"kj":["中間"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"半夏厚朴湯":{"kj":["中間"],"kn":["寒"],"hr":["裏"],"ki":["気滞"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"茯苓飲合半夏厚朴湯":{"kj":["中間"],"kn":["寒"],"hr":["裏"],"ki":["気虚","気滞"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"温胆湯":{"kj":["実"],"kn":["中間"],"hr":["裏"],"ki":["気滞"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"竹茹温胆湯":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":["気滞"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"二朮湯":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":["気滞"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"釣藤散":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":["気逆"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"平胃散":{"kj":["中間"],"kn":["寒"],"hr":["裏"],"ki":["気滞"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"香蘇散":{"kj":["虚"],"kn":["寒"],"hr":["表"],"ki":["気滞"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"九味檳榔湯":{"kj":["中間"],"kn":["寒"],"hr":["裏"],"ki":["気滞"],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"五積散":{"kj":["中間"],"kn":["寒"],"hr":["表","裏"],"ki":["気滞"],"ketsu":["血虚"],"sui":["水滞"],"fx":[],"st":"draft"},"桂枝茯苓丸":{"kj":["中間","実"],"kn":["中間"],"hr":["裏"],"ki":["気逆"],"ketsu":["瘀血"],"sui":[],"fx":[],"st":"draft"},"桂枝茯苓丸加薏苡仁":{"kj":["中間","実"],"kn":["中間"],"hr":["裏"],"ki":["気逆"],"ketsu":["瘀血"],"sui":[],"fx":[],"st":"draft"},"桃核承気湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":["気逆"],"ketsu":["瘀血"],"sui":[],"fx":[],"st":"draft"},"大黄牡丹皮湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":["瘀血"],"sui":[],"fx":[],"st":"draft"},"腸癰湯":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":["瘀血"],"sui":[],"fx":[],"st":"draft"},"通導散":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":["気滞"],"ketsu":["瘀血"],"sui":[],"fx":[],"st":"draft"},"治打撲一方":{"kj":["実"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":["瘀血"],"sui":[],"fx":[],"st":"draft"},"温経湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":["血虚","瘀血"],"sui":["津液不足"],"fx":[],"st":"draft"},"芎帰調血飲":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":["気滞"],"ketsu":["血虚","瘀血"],"sui":[],"fx":[],"st":"draft"},"女神散":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":["気滞","気逆"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"六味丸":{"kj":["虚"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["津液不足"],"fx":[],"st":"draft"},"八味地黄丸":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"牛車腎気丸":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["水滞"],"fx":[],"st":"draft"},"甘草湯":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"桔梗湯":{"kj":["中間"],"kn":["熱"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"排膿散及湯":{"kj":["中間"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"桔梗石膏":{"kj":["実"],"kn":["熱"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"芍薬甘草湯":{"kj":["中間"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"芍薬甘草附子湯":{"kj":["虚"],"kn":["寒"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"甘麦大棗湯":{"kj":["虚"],"kn":["中間"],"hr":["裏"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"白虎加人参湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":["気虚"],"ketsu":[],"sui":["津液不足"],"fx":[],"st":"draft"},"辛夷清肺湯":{"kj":["実"],"kn":["熱"],"hr":["裏"],"ki":[],"ketsu":[],"sui":["津液不足"],"fx":[],"st":"draft"},"消風散":{"kj":["実"],"kn":["熱"],"hr":["表"],"ki":[],"ketsu":["血虚"],"sui":["水滞"],"fx":[],"st":"draft"},"十味敗毒湯":{"kj":["中間"],"kn":["中間"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"治頭瘡一方":{"kj":["実"],"kn":["熱"],"hr":["表"],"ki":[],"ketsu":["瘀血"],"sui":[],"fx":[],"st":"draft"},"川芎茶調散":{"kj":["実"],"kn":["中間"],"hr":["表"],"ki":["気滞"],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"立効散":{"kj":["中間"],"kn":["中間"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"},"紫雲膏":{"kj":["虚","中間","実"],"kn":["熱"],"hr":["表"],"ki":[],"ketsu":[],"sui":[],"fx":[],"st":"draft"}};
+const F=D.F,SYS=D.SYS,E=D.E,CAT=D.CAT,W2C=D.W2C,HUBW=D.HUBW,PAR=D.par,T1=D.T1;
+const NAMES=Object.keys(F);
+const HUB={};Object.entries(SYS).forEach(([s,v])=>HUB[s]=v[1]);
+const HUBSET=new Set(Object.values(HUB));
+const SKEYS=Object.keys(SYS);
+const OUT={},IN={};NAMES.forEach(n=>{OUT[n]=[];IN[n]=[]});E.forEach((e,i)=>{e.i=i;OUT[e.s].push(e);IN[e.t].push(e)});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOB=()=>matchMedia('(max-width:820px)').matches;
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const x=document.createElementNS(NS,t);for(const k in a)x.setAttribute(k,a[k]);if(p)p.appendChild(x);return x}
+const catCol=c=>CAT[c]?CAT[c][1]:'#8E9A9C';
+const wCol=w=>catCol(W2C[w]);
+const tint=(hex,a)=>{const n=parseInt(hex.slice(1),16);const r=n>>16,g=n>>8&255,b=n&255;return `rgb(${Math.round(r+(255-r)*a)},${Math.round(g+(255-g)*a)},${Math.round(b+(255-b)*a)})`};
+const sysCol=s=>wCol(HUBW[HUB[s]]);
+const compParts=n=>IN[n].filter(e=>e.k==='c').map(e=>e.s);
+const dPar=n=>IN[n].find(e=>e.k==='d');
+function nodeWord(n){if(HUBSET.has(n))return HUBW[n];const e=IN[n].find(e=>e.k!=='r'&&e.w);return e?e.w:HUBW[HUB[F[n].sys]]}
+$('#names').innerHTML=NAMES.map(n=>`<option value="${esc(n)}">`).join('');
+const mctx=document.createElement('canvas').getContext('2d');
+const FONT=getComputedStyle(document.body).fontFamily;
+const tw=(t,px,b)=>{mctx.font=`${b?700:400} ${px}px ${FONT}`;return mctx.measureText(t).width};
+
+/* ---------- 詳細パネル ---------- */
+const panel=$('#panel');let current=null;
+panel.innerHTML='<div id="pin"><div id="pdet"></div><div id="cmpbox" class="cmpbox"></div></div>';
+function showPanel(n){
+  const f=F[n];
+  const cp=compParts(n),dp=dPar(n);
+  let added=new Set();if(dp){const ph=new Set(F[dp.s].herbs);f.herbs.forEach(h=>{if(!ph.has(h))added.add(h)})}
+  else if(cp.length){const u=new Set(cp.flatMap(p=>F[p].herbs));f.herbs.forEach(h=>{if(!u.has(h))added.add(h)})}
+  const w=nodeWord(n),wc=wCol(w);
+  let sum='';
+  if(cp.length) sum=`<div class="sum">${cp.map(p=>`<span class="chip" data-n="${esc(p)}">${esc(p)}</span>`).join('<span class="op">＋</span>')}<span class="op">＝</span>${esc(n)}</div>`;
+  if(dp) sum+=`<div class="sum"><span class="chip" data-n="${esc(dp.s)}">${esc(dp.s)}</span><span class="op">＋</span><span class="pill" style="background:${tint(wCol(dp.w),.82)};color:${wCol(dp.w)}">${esc(dp.w)}</span><div class="mute">加えた生薬：${esc(dp.lab)}${dp.note&&dp.lab.startsWith('（同構成')?'（'+esc(dp.note)+'）':''}${dp.note&&!dp.lab.startsWith('（同構成')?'<br>'+esc(dp.note):''}</div></div>`;
+  const kids=OUT[n].filter(e=>e.k!=='r');
+  const kidsH=kids.map(e=>`<div class="row"><span class="chip" data-n="${esc(e.t)}">${esc(e.t)}</span> <span class="pill" style="background:${tint(wCol(e.w),.82)};color:${wCol(e.w)}">${esc(e.w)}</span>${e.k==='c'?` <span class="mute">（合方：＋${esc(compParts(e.t).filter(x=>x!==n).join('＋'))}）</span>`:''}</div>`).join('');
+  const rel=[...IN[n],...OUT[n]].filter(e=>e.k==='r').map(e=>{const o=e.s===n?e.t:e.s;return `<div class="row"><span class="chip" data-n="${esc(o)}">${esc(o)}</span> <span class="mute">${esc(e.lab)}</span></div>`}).join('');
+  $('#pdet').innerHTML=`<div><span class="pill" style="background:${sysCol(f.sys)};color:#fff">${esc(SYS[f.sys][0])}</span> <span class="pill" style="background:${tint(wc,.82)};color:${wc}">${esc(f.tag)}</span> ${f.virtual?'<span class="virt">保険外・成り立ち説明用</span>':''}</div>
+  <h2>${esc(n)}</h2><div class="ind">${esc(f.ind)}</div>
+  <h3>成り立ち</h3>${sum||'<div class="mute">この系統の基本処方</div>'}
+  <h3>構成生薬（${f.herbs.length}味）${added.size?'　<span style="color:#B8452F">色付き＝元の処方に加えた生薬</span>':''}</h3>
+  <div class="herbs">${f.herbs.map(h=>`<span class="herb ${added.has(h)?'add':''}">${esc(h)}</span>`).join('')}</div>
+  ${kidsH?`<h3>ここから派生</h3>${kidsH}`:''}${rel?`<h3>関連（共通生薬・同じ目的）</h3>${rel}`:''}`;
+  panel.classList.add('on');syncCmp();
+}
+panel.addEventListener('click',ev=>{const th=ev.target.closest('th[data-h]');if(th){herbHL(TB.herb===th.dataset.h?null:th.dataset.h);return}
+  const c=ev.target.closest('[data-n]');if(c){select(c.dataset.n,true);return}
+  if(ev.target.closest('.x')){select(null)}});
+
+/* ---------- 画面切替 ---------- */
+let view='ov';
+function setView(v){if(view===v)return;const was=view;view=v;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  const sec=v==='d3'?'nw':v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===sec));
+  if(sec==='nw'){initNet();$('#mapwrap').classList.toggle('m3',v==='d3');
+    if(v==='d3'){start3D();if(W.focus)focus3D(W.focus)}else{C3.on=false;resizeWorld();if(was==='d3')focusPanel(W.focus)}}else C3.on=false;
+  if(v==='ov')drawOv();}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+function updTog(){const w=$('#mapwrap');if(!w)return;w.classList.toggle('hascur',!!current);const off=panel.classList.contains('off'),m=window.matchMedia('(max-width:820px)').matches;$('#ptog').textContent=m?(off?'⌃':'⌄'):(off?'＜':'＞');$('#ptog').title=off?'処方説明を開く':'処方説明をしまう';const po=panel.classList.contains('on')&&!off;const nw=$('#nw');if(po&&!nw.classList.contains('pnl')&&m&&FL.on){FL.on=false;renderFilter();flBadge()}nw.classList.toggle('pnl',po)}
+function select(n,focus){current=n;if(n){panel.classList.remove('off');showPanel(n)}else{panel.classList.remove('on');panel.classList.remove('off')}updTog();
+  markSel(n);cmpSel(n);
+  if(n&&focus){if(view==='ov')setView('nw');focusFormula(n)}}
+$('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();const m=F[v]?v:NAMES.find(n=>n.includes(v));if(m){e.target.value=m;select(m,true)}});
+$('#q').addEventListener('change',e=>{const v=e.target.value.trim();if(F[v])select(v,true)});
+
+/* ================= 全体図 ================= */
+const ov=$('#ovsvg');let ovDrawn=false;
+function drawOv(){if(ovDrawn)return;ovDrawn=true;
+  const P=D.hubpos;const xs=Object.values(P).map(p=>p[0]),ys=Object.values(P).map(p=>p[1]);
+  const pad=150;ov.setAttribute('viewBox',`${Math.min(...xs)-pad-60} ${Math.min(...ys)-pad+40} ${Math.max(...xs)-Math.min(...xs)+2*pad+120} ${Math.max(...ys)-Math.min(...ys)+2*pad}`);
+  const gL=el('g',{},ov),gB=el('g',{},ov),gN=el('g',{},ov);
+  D.rellinks.forEach(o=>{const [x1,y1]=P[o.a],[x2,y2]=P[o.b];const p=el('path',{d:`M${x1},${y1}L${x2},${y2}`,class:'lk',stroke:'#AEB8B6','stroke-width':3.5,'stroke-dasharray':'2 10'},gL);const t=el('title',{},p);t.textContent=o.items.map(i=>i[0]+'–'+i[1]+'：'+i[2]).join('\n')});
+  const LK=[];const OCC=SKEYS.map(s=>{const [x,y]=P[s];const h=HUB[s];const W=Math.max(tw(h,34,1),tw(HUBW[h],17,1)+tw(D.counts[s]+'処方',17)+40)+44;return [x-W/2-4,y-52,x+W/2+4,y+52]});
+  D.hublinks.forEach(l=>{const [x1,y1]=P[l.a],[x2,y2]=P[l.b];const comp=l.items.some(i=>i.k==='c');
+    const p=el('path',{d:`M${x1},${y1}L${x2},${y2}`,class:'lk',stroke:comp?'#D9822B':'#8E9A9C','stroke-width':comp?7:5},gL);LK.push(p);
+    const names=l.items.map(i=>i.n);const txt=names.length>2?names[0]+` ほか${names.length-1}`:names.join('・');
+    const w=tw(txt,19,1)+22;let mx=(x1+x2)/2,my=(y1+y2)/2;
+    for(const t of [.5,.42,.58,.34,.66,.27,.73]){const cx=x1+(x2-x1)*t,cy=y1+(y2-y1)*t;const r=[cx-w/2,cy-17,cx+w/2,cy+17];
+      if(!OCC.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])){mx=cx;my=cy;break}}
+    OCC.push([mx-w/2,my-17,mx+w/2,my+17]);const g=el('g',{class:'blab',tabindex:0},gB);
+    el('rect',{x:mx-w/2,y:my-17,width:w,height:34,rx:8},g);const t=el('text',{x:mx,y:my+7,'text-anchor':'middle'},g);t.textContent=txt;
+    const tt=el('title',{},g);tt.textContent=names.join('、');
+    g.onclick=()=>select(names[0],true)});
+  SKEYS.forEach(s=>{const [x,y]=P[s];const h=HUB[s],c=sysCol(s),w=HUBW[h];const W=Math.max(tw(h,34,1),tw(w,17,1)+tw(D.counts[s]+'処方',17)+40)+44;
+    const g=el('g',{class:'hn',tabindex:0,role:'button','aria-label':h+'のページへ'},gN);
+    el('rect',{x:x-W/2,y:y-48,width:W,height:96,rx:16,fill:tint(c,.86),stroke:c,'stroke-width':3.5},g);
+    const t=el('text',{class:'nm',x,y:y+2,'text-anchor':'middle',fill:'#1F2A2C'},g);t.textContent=h;
+    const pw=tw(w,17,1)+20;const cw=tw(D.counts[s]+'処方',17);const tot=pw+10+cw;
+    el('rect',{x:x-tot/2,y:y+14,width:pw,height:26,rx:13,fill:c},g);const tp=el('text',{x:x-tot/2+pw/2,y:y+33,'text-anchor':'middle',fill:'#fff','font-size':17,'font-weight':700},g);tp.textContent=w;
+    const ct=el('text',{class:'ct',x:x-tot/2+pw+10,y:y+33},g);ct.textContent=D.counts[s]+'処方';
+    g.onclick=()=>{setView('nw');focusPanel(s,{fromAll:true})};g.onkeydown=e=>{if(e.key==='Enter')g.onclick()};});
+  playOv(LK);$('#ovplay').onclick=()=>playOv(LK);
+}
+function playOv(LK){if(RM)return;LK.forEach((p,i)=>{const L=p.getTotalLength();p.style.transition='none';p.style.strokeDasharray=L;p.style.strokeDashoffset=L;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.transition=`stroke-dashoffset .8s ease ${i*90}ms`;p.style.strokeDashoffset=0}))})}
+
+/* ================= 基本処方ページ（1ページ分の描画） ================= */
+const RH=76,GAPX=104,NAMEPX=25,IXPX=15,PWPX=15,BADGEPX=13;
+function nodeSize(o){const pw=o.w?tw(o.w,PWPX,1)+20:0;const nm=tw(o.n,NAMEPX,1);
+  const sub=o.sub||'';let sw=tw(sub,IXPX,!!o.eq);if(o.badge)sw+=tw(o.badge,BADGEPX,1)+22;
+  o.pw=pw;o.width=Math.max(pw+(pw?10:0)+nm,sw)+18;return o.width}
+function renderPage(root,s){const H=HUB[s];
+  const mem=NAMES.filter(n=>F[n].sys===s);
+  const junc=OUT[H].filter(e=>e.k==='c').map(e=>e.t);
+  const ancestors=IN[H].filter(e=>e.k==='d').map(e=>e.s);
+  const JD=new Set();junc.forEach(j=>{const st=[[j,0]];while(st.length){const [x,d]=st.pop();if(JD.has(x))continue;JD.add(x);if(d<2)OUT[x].forEach(e=>{if(e.k!=='r')st.push([e.t,d+1])})}});
+  const LP={};mem.forEach(m=>{if(m===H||PAR[m])return;const dp=dPar(m);if(dp&&dp.s!==H&&JD.has(dp.s))LP[m]=dp.s});
+  const lpOf=m=>{const p=LP[m]||PAR[m]||H;return ancestors.includes(p)?H:p};
+  const nodes=[];let uid=0;
+  const mk=(n,o)=>{const x=Object.assign({id:uid++,n,kids:[],w:null,ext:F[n].sys!==s},o);nodes.push(x);return x};
+  const decorate=(o,p)=>{const e=p?OUT[p].find(e=>e.t===o.n&&e.k!=='r'):null;o.kind=e?e.k:(p&&OUT[p].some(e=>e.t===o.n)?'r':'x');
+    o.w=e?e.w:nodeWord(o.n);const cp=compParts(o.n);
+    if(cp.length>1&&!o.junction)o.eq='＝'+cp.join('＋');
+    else if(!e){const dp=dPar(o.n);if(dp){o.eq='← '+dp.s+'から';o.w=dp.w}}
+    o.sub=o.eq||F[o.n].ind;if(o.ext&&!o.role)o.badge=SYS[F[o.n].sys][0];if(F[o.n].virtual&&!o.eq)o.sub=F[o.n].ind;};
+  const childrenOf=(n,isExt)=>{const ks=[];
+    mem.forEach(m=>{if(m===H||ancestors.includes(m))return;if(lpOf(m)===n&&!(n===H&&junc.includes(m)))ks.push(m)});
+    if(!isExt)OUT[n].forEach(e=>{if(e.k==='r')return;if(F[e.t].sys!==s&&!(n===H&&junc.includes(e.t))&&!ks.includes(e.t))ks.push(e.t)});
+    return ks};
+  const visited=new Set([H,...ancestors]);
+  const build=(pn,side,depth)=>{childrenOf(pn.n,pn.ext).forEach(k=>{if(visited.has(k))return;visited.add(k);
+      const o=mk(k,{side,depth,parent:pn});decorate(o,pn.n);pn.kids.push(o);build(o,side,depth+1)})};
+  const hubN=mk(H,{role:'hub',w:HUBW[H],sub:F[H].ind,ext:false});
+  const hk=childrenOf(H,false);
+  const size=k=>{let c=0;const st=[k],seen=new Set();while(st.length){const x=st.pop();if(seen.has(x))continue;seen.add(x);c++;childrenOf(x,F[x].sys!==s).forEach(y=>st.push(y))}return c};
+  let L=[],R=[];
+  {let sl=0,sr=junc.reduce((t,j)=>t+size(j),0);hk.map(k=>[k,size(k)]).sort((a,b)=>b[1]-a[1]).forEach(([k,z])=>{if(sr<sl){R.push(k);sr+=z}else{L.push(k);sl+=z}})}
+  const rootsL=[],rootsR=[];
+  [[L,-1,rootsL],[R,1,rootsR]].forEach(([arr,side,roots])=>arr.forEach(k=>{visited.add(k);const o=mk(k,{side,depth:1,parent:hubN});decorate(o,H);hubN.kids.push(o);roots.push(o)}));
+  const jnodes=junc.map(k=>{visited.add(k);const o=mk(k,{side:1,depth:1,parent:null,junction:true});decorate(o,H);return o});
+  [...rootsL,...rootsR,...jnodes].forEach(o=>build(o,o.side,2));
+  const anc=ancestors.map(a=>mk(a,{role:'anc',w:nodeWord(a),sub:F[a].ind}));
+  const pinfo=[];jnodes.forEach(j=>compParts(j.n).filter(p=>p!==H).forEach(p=>{const o=mk(p,{role:'partner',w:HUBW[p]||nodeWord(p),sub:F[p].ind});pinfo.push({o,j})}));
+  nodes.forEach(nodeSize);
+  const colW={};nodes.forEach(o=>{if(o.depth){const k=o.side+'_'+o.depth;colW[k]=Math.max(colW[k]||0,o.width)}});
+  const centerW=Math.max(hubN.width,...anc.map(o=>o.width),...pinfo.map(p=>p.o.width),220);
+  const busW=jnodes.length*24;
+  const colX=(side,d)=>{let x=centerW/2+GAPX+(side>0?busW:0);for(let i=1;i<d;i++)x+=(colW[side+'_'+i]||0)+GAPX;return x};
+  nodes.forEach(o=>{if(o.depth)o.x=o.side>0?colX(1,o.depth):-colX(-1,o.depth)-o.width});
+  const stack=(roots)=>{let y=0;const lay=o=>{if(!o.kids.length){o.y=y;y+=RH}else{o.kids.forEach(lay);o.y=(o.kids[0].y+o.kids[o.kids.length-1].y)/2}};roots.forEach(r=>{lay(r);y+=14});return y};
+  const shift=(roots,dy)=>{const sh=o=>{o.y+=dy;o.kids.forEach(sh)};roots.forEach(sh)};
+  const eL=stack(rootsL);shift(rootsL,-(eL-14-RH)/2);
+  const rr=[...rootsR,...jnodes];const eR=stack(rr);
+  if(jnodes.length){shift(rr,RH*.75-jnodes[0].y)}
+  else shift(rr,-(eR-14-RH)/2);
+  hubN.x=-hubN.width/2;hubN.y=0;
+  anc.forEach((a,i)=>{a.x=-a.width/2;a.y=-(i+1)*RH*1.5});
+  const used=[0,...anc.map(a=>a.y)];
+  pinfo.forEach(({o,j})=>{let y=Math.max(2*j.y,RH*1.2);while(used.some(u=>Math.abs(u-y)<RH*1.1))y+=RH*.5;used.push(y);o.x=-o.width/2;o.y=y});
+  const xs=[],ys=[];nodes.forEach(o=>{xs.push(o.x,o.x+o.width);ys.push(o.y-40,o.y+40)});
+  const minX=Math.min(...xs)-50,maxX=Math.max(...xs)+50,minY=Math.min(...ys)-120,maxY=Math.max(...ys)+50;
+  const Wd=maxX-minX,Hh=maxY-minY;
+  root.innerHTML='';
+  el('rect',{class:'card',x:minX,y:minY,width:Wd,height:Hh,rx:34,stroke:sysCol(s)},root);
+  const t1=el('text',{x:minX+34,y:minY+54,class:'pgtitle',fill:sysCol(s)},root);t1.textContent=`${H}関連`;
+  const t2=el('text',{x:minX+34,y:minY+84,class:'pgsub'},root);t2.textContent=`${SYS[s][0]}・${mem.filter(n=>!F[n].virtual).length}処方　／　丸ラベル＝加えて生まれた作用、オレンジ線と＋＝合方（足し算）、色札＝別の系統（押すとそのページへ）`;
+  const gC=el('g',{},root),gN=el('g',{},root);
+  const inX=o=>o.side>0?o.x:o.x+o.width;
+  const bracket=(p,kids,side)=>{if(!kids.length)return;const sx=side>0?p.x+p.width:p.x;const bx=sx+side*GAPX*.45;const py=(p.role==='hub'&&side>0&&jnodes.length)?p.y-12:p.y;
+    el('path',{d:`M${sx},${py} H${bx}`,class:'cn'},gC);const ky=kids.map(k=>k.y);
+    el('path',{d:`M${bx},${Math.min(py,...ky)} V${Math.max(py,...ky)}`,class:'cn'},gC);
+    kids.forEach(k=>el('path',{d:`M${bx},${k.y} H${inX(k)}`,class:'cn'+(k.kind==='r'||k.kind==='x'?' r':'')},gC))};
+  const walk=o=>{if(o.role==='hub'){bracket(o,o.kids.filter(k=>k.side<0),-1);bracket(o,o.kids.filter(k=>k.side>0),1)}else bracket(o,o.kids,o.side);o.kids.forEach(walk)};
+  walk(hubN);jnodes.forEach(walk);
+  const order=jnodes.map((j,i)=>[j,i]).sort((a,b)=>Math.abs(a[0].y)-Math.abs(b[0].y));
+  order.forEach(([j],k)=>{const ps=pinfo.filter(p=>p.j===j).map(p=>p.o);const srcs=[hubN,...ps];
+    const bx=centerW/2+GAPX*.35+k*24;
+    const yy=o=>o===hubN?o.y+12:o.y;srcs.forEach(o=>el('path',{d:`M${o.x+o.width},${yy(o)} H${bx}`,class:'cn m'},gC));
+    el('path',{d:`M${bx},${Math.min(...srcs.map(yy),j.y)} V${Math.max(...srcs.map(yy),j.y)}`,class:'cn m'},gC);
+    el('path',{d:`M${bx},${j.y} H${j.x}`,class:'cn m'},gC);
+    el('circle',{cx:bx,cy:j.y,r:12,fill:'#fff',stroke:'#D9822B','stroke-width':3},gC);
+    const pl=el('text',{x:bx,y:j.y+7,'text-anchor':'middle','font-size':20,'font-weight':700,fill:'#D9822B'},gC);pl.textContent='＋'});
+  anc.forEach((a,i)=>{const below=i===0?hubN:anc[i-1];el('path',{d:`M0,${a.y+28} V${below.y-28}`,class:'cn'},gC);
+    const e=IN[below.n].find(e=>e.s===a.n);if(e&&e.w){const ww=tw(e.w,PWPX,1)+20,my=(a.y+below.y)/2;el('rect',{x:12,y:my-13,width:ww,height:25,rx:12.5,fill:tint(wCol(e.w),.84)},gC);const t=el('text',{x:12+ww/2,y:my+5,'text-anchor':'middle','font-size':15,'font-weight':700,fill:wCol(e.w)},gC);t.textContent=e.w}});
+  const out=[];
+  nodes.forEach(o=>{const foreign=F[o.n].sys!==s;
+    const g=el('g',{class:'pn'+(o.ext?' ext':'')+(F[o.n].virtual?' virtual':'')+(foreign?' foreign':''),tabindex:0,role:'button','aria-label':o.n+(foreign?'（'+SYS[F[o.n].sys][1]+'のページへ移る）':'')},gN);
+    const left=o.side<0&&!o.role;const big=!!o.role;const c=wCol(o.w);
+    el('rect',{class:'hit',x:o.x-8,y:o.y-30,width:o.width+16,height:62,rx:10},g);
+    if(big){const cc=o.role==='hub'?sysCol(s):(HUBSET.has(o.n)?sysCol(F[o.n].sys):'#8E9A9C');el('rect',{class:'box',x:o.x-6,y:o.y-27,width:o.width+12,height:58,rx:10,fill:tint(cc,.85),stroke:cc,'stroke-dasharray':F[o.n].virtual?'6 5':''},g)}
+    const yN=o.y+3;const parts=[];if(o.w)parts.push(['pill',o.w,o.pw]);parts.push(['name',o.n,tw(o.n,NAMEPX,1)]);if(left)parts.reverse();
+    let cx=left?o.x+o.width-9:o.x+9;
+    parts.forEach(([k,t,w])=>{const px=left?cx-w:cx;
+      if(k==='pill'){el('rect',{x:px,y:yN-19,width:w,height:25,rx:12.5,fill:tint(c,.84)},g);const tt=el('text',{class:'pw',x:px+w/2,y:yN-1,'text-anchor':'middle',fill:c},g);tt.textContent=t}
+      else{const tt=el('text',{class:'nm',x:px,y:yN+4},g);tt.textContent=t}
+      cx=left?px-10:px+w+10});
+    let sx=left?o.x+o.width-9:o.x+9;
+    if(o.sub){const tt=el('text',{class:o.eq?'eq':'ix',x:sx,y:o.y+27,'text-anchor':left?'end':'start'},g);tt.textContent=o.sub;const sw=tw(o.sub,IXPX,!!o.eq);sx=left?sx-sw-8:sx+sw+8}
+    if(o.badge){const ww=tw(o.badge,BADGEPX,1)+12;const bx=left?sx-ww:sx;el('rect',{x:bx,y:o.y+12,width:ww,height:20,rx:5,fill:sysCol(F[o.n].sys)},g);const tb=el('text',{x:bx+ww/2,y:o.y+27,'text-anchor':'middle','font-size':BADGEPX,'font-weight':700,fill:'#fff'},g);tb.textContent=o.badge}
+    out.push({n:o.n,g,o,s,foreign})});
+  return {nodes:out,minX,minY,W:Wd,H:Hh,gN,jnodes,pinfo,anc,hubN};
+}
+
+/* ================= 統合ネットワーク ================= */
+/* 18パネルの構造を集める */
+const ST={};SKEYS.forEach(s=>{ST[s]=renderPage(document.createElementNS(NS,'g'),s)});
+const PS={};SKEYS.forEach(s=>PS[s]=new Set(ST[s].nodes.map(q=>q.n)));
+const RANK={c:3,d:2,r:1,x:0};
+const EDG=new Map();
+function addE(a,b,k,s){if(a===b)return;const key=a<b?a+'|'+b:b+'|'+a;let e=EDG.get(key);
+  if(!e){e={a,b,k,panels:new Set()};EDG.set(key,e)}else if(RANK[k]>RANK[e.k]){e.k=k;e.a=a;e.b=b}
+  if(s)e.panels.add(s)}
+SKEYS.forEach(s=>{const r=ST[s];const H=HUB[s];
+  r.nodes.forEach(q=>{const o=q.o;if(o.parent)addE(o.parent.n,o.n,o.kind||'d',s)});
+  r.jnodes.forEach(j=>addE(H,j.n,'c',s));
+  r.pinfo.forEach(p=>addE(p.o.n,p.j.n,'c',s));
+  r.anc.forEach((a,i)=>addE(a.n,i===0?H:r.anc[i-1].n,'d',s))});
+E.forEach(e=>{if(e.k==='r')return;const key=e.s<e.t?e.s+'|'+e.t:e.t+'|'+e.s;if(!EDG.has(key)){addE(e.s,e.t,e.k,null);SKEYS.forEach(s=>{if(PS[s].has(e.s)&&PS[s].has(e.t))EDG.get(key).panels.add(s)})}});
+const EL=[...EDG.values()];
+const REL=E.filter(e=>e.k==='r'&&!EDG.has(e.s<e.t?e.s+'|'+e.t:e.t+'|'+e.s));
+/* 矢印の順番：つながり（共通する処方の数）をたどる */
+const ORDER=(()=>{const ov=(a,b)=>{let c=0;PS[a].forEach(n=>{if(PS[b].has(n))c++});return c};
+  const P=D.hubpos,d=(a,b)=>Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1]);
+  const out=['A'],left=new Set(SKEYS.filter(s=>s!=='A'));
+  while(left.size){const cur=out[out.length-1];let best=null,bs=-Infinity;
+    left.forEach(s=>{const sc=ov(cur,s)*10000-d(cur,s);if(sc>bs){bs=sc;best=s}});
+    if(ov(cur,best)===0){let bb=null,bv=-Infinity;out.forEach(o=>left.forEach(s=>{const v=ov(o,s)*10000-d(o,s);if(v>bv){bv=v;bb=s}}));best=bb}
+    out.push(best);left.delete(best)}
+  return out})();
+
+/* ノードの大きさ */
+const NM=22,NMH=30,PL=14,SB=14;
+const ND={};
+NAMES.forEach(n=>{const hub=HUBSET.has(n);const w=nodeWord(n);const cp=compParts(n);
+  const sub=cp.length>1?'＝'+cp.join('＋'):F[n].ind;
+  const nmW=tw(n,hub?NMH:NM,1),pw=tw(w,PL,1)+18,sw=tw(sub,SB,cp.length>1);
+  ND[n]={n,hub,w,sub,eq:cp.length>1,pw,nmW,width:Math.max(pw+8+nmW,sw)+26,height:hub?70:58,x:0,y:0,sys:F[n].sys}});
+
+/* 配置：パネルの形を初期値に、島（系統）ごとにまとめ、重なりを解く */
+function layoutNet(){
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647-.5;
+  // 1) 島（系統）どうしの配置：共通する処方が多い島ほど近くに
+  const ov=(a,b)=>{let c=0;PS[a].forEach(n=>{if(PS[b].has(n))c++});PS[b].forEach(n=>{if(PS[a].has(n)&&F[n].sys!==a&&F[n].sys!==b)c+=0});return c};
+  const I={};SKEYS.forEach(s=>{const area=NAMES.filter(n=>F[n].sys===s).reduce((t,n)=>t+(ND[n].width+40)*(ND[n].height+30),0);
+    I[s]={s,x:D.hubpos[s][0]*2.2,y:D.hubpos[s][1]*2.2,r:Math.sqrt(area*1.9/Math.PI)+60}});
+  const IL=[];SKEYS.forEach((a,i)=>SKEYS.slice(i+1).forEach(b=>{const w=ov(a,b);if(w)IL.push([a,b,w])}));
+  const IA=Object.values(I);
+  for(let it=0;it<1500;it++){
+    IL.forEach(([a,b,w])=>{const A=I[a],B=I[b];const dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1;const L=A.r+B.r+60;const f=(d-L)/d*Math.min(.12,.03*w);A.x+=dx*f;A.y+=dy*f;B.x-=dx*f;B.y-=dy*f});
+    const cx=IA.reduce((t,a)=>t+a.x,0)/IA.length,cy=IA.reduce((t,a)=>t+a.y,0)/IA.length;
+    IA.forEach(a=>{a.x+=(cx-a.x)*.004;a.y+=(cy-a.y)*.006});
+    for(let i=0;i<IA.length;i++)for(let j=i+1;j<IA.length;j++){const a=IA[i],b=IA[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;const m=a.r+b.r+70;
+      if(d<m){const f=(m-d)/d*.5;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}}}
+  // 2) 処方：パネルの形を初期値に、橋渡しの処方は相手の島へ寄せる
+  NAMES.forEach(n=>{const nd=ND[n],s=nd.sys,c=I[s];const q=ST[s].nodes.find(q=>q.n===n&&!q.foreign);
+    if(q){nd.x=c.x+(q.o.x+q.o.width/2)*.42;nd.y=c.y+q.o.y*.7}else{nd.x=c.x+rnd()*200;nd.y=c.y+rnd()*150}});
+  const A=NAMES.map(n=>ND[n]);const PX=18,PY=12;
+  for(let it=0;it<800;it++){
+    if(it<550){EL.forEach(e=>{const a=ND[e.a],b=ND[e.b];const same=a.sys===b.sys;const L=same?(a.width+b.width)/2*.38+70:(a.width+b.width)/2+20;const k=same?.05:.25;
+        const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;const f=(d-L)/d*k;const fa=a.hub?.8:1,fb=b.hub?.8:1;
+        a.x+=dx*f*fa;a.y+=dy*f*fa;b.x-=dx*f*fb;b.y-=dy*f*fb});
+      A.forEach(nd=>{const c=I[nd.sys];const k=nd.hub?.006:.002;nd.x+=(c.x-nd.x)*k;nd.y+=(c.y-nd.y)*k})}
+    let moved=0;
+    for(let i=0;i<A.length;i++){const a=A[i];for(let j=i+1;j<A.length;j++){const b=A[j];
+      const ox=(a.width+b.width)/2+PX-Math.abs(a.x-b.x);if(ox<=0)continue;const oy=(a.height+b.height)/2+PY-Math.abs(a.y-b.y);if(oy<=0)continue;moved++;
+      const wa=a.hub?.3:1,wb=b.hub?.3:1,t=wa+wb;
+      if(ox<oy*1.6){const d=(a.x<b.x?-1:1)*ox;a.x+=d*wa/t;b.x-=d*wb/t}else{const d=(a.y<b.y?-1:1)*oy;a.y+=d*wa/t;b.y-=d*wb/t}}}
+    if(it>=550&&!moved)break}
+}
+layoutNet();
+NAMES.forEach(n=>{ND[n].bx=ND[n].x;ND[n].by=ND[n].y});
+
+/* ---------- 描画 ---------- */
+const W={init:false,cx:0,cy:0,k:.1,focus:null,flying:false};
+const svg=$('#wsvg'),wrap=$('#mapwrap');
+let gHull,gIL,gR,gE,gN;
+function bezPt(p0,c,p1,t){const u=1-t;return[u*u*p0[0]+2*u*t*c[0]+t*t*p1[0],u*u*p0[1]+2*u*t*c[1]+t*t*p1[1]]}
+function clip(nd,tx,ty){const dx=tx-nd.x,dy=ty-nd.y;const hw=nd.width/2+5,hh=nd.height/2+5;const s=Math.min(Math.abs(dx)>1e-6?hw/Math.abs(dx):1e9,Math.abs(dy)>1e-6?hh/Math.abs(dy):1e9);return[nd.x+dx*s,nd.y+dy*s]}
+function hull(pts){pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+  pts.forEach(p=>{while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)});
+  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  up.pop();lo.pop();return lo.concat(up)}
+const HULL={};
+function initNet(){if(W.init){resizeWorld();return}W.init=true;
+  gHull=el('g',{},svg);gR=el('g',{class:'rel'},svg);gE=el('g',{},svg);gN=el('g',{},svg);gIL=el('g',{},svg);
+  // 島
+  SKEYS.forEach(s=>{const mem=NAMES.filter(n=>F[n].sys===s).map(n=>ND[n]);const pad=26;const pts=[];
+    mem.forEach(m=>{pts.push([m.x-m.width/2-pad,m.y-m.height/2-pad],[m.x+m.width/2+pad,m.y-m.height/2-pad],[m.x-m.width/2-pad,m.y+m.height/2+pad],[m.x+m.width/2+pad,m.y+m.height/2+pad])});
+    const h=hull(pts);const c=sysCol(s);
+    const p=el('path',{class:'isl','data-s':s,d:'M'+h.map(p=>p.join(',')).join('L')+'Z',fill:tint(c,.9),stroke:tint(c,.9)},gHull);
+    const ys=pts.map(p=>p[1]),xs=pts.map(p=>p[0]);const top=Math.min(...ys)-50,left=Math.min(...xs);const hn=ND[HUB[s]];
+    const t=el('text',{class:'il',x:hn.x,y:hn.y-hn.height/2-22,fill:c,'text-anchor':'middle'},gIL);t.textContent=SYS[s][0];
+    HULL[s]={p,t,box:{x:left,y:top-90,w:Math.max(...xs)-left,h:Math.max(...ys)-top+90}}});
+  // 共通生薬の関連（切替で表示）
+  REL.forEach(e=>{const a=ND[e.s],b=ND[e.t];const p0=clip(a,b.x,b.y),p1=clip(b,a.x,a.y);
+    const pa=el('path',{class:'rl2',d:`M${p0}L${p1}`},gR);const t=el('title',{},pa);t.textContent=`${e.s}–${e.t}：${e.lab}`;e.path=pa});
+  // 線
+  EL.forEach(e=>{const a=ND[e.a],b=ND[e.b];const p0=clip(a,b.x,b.y),p1=clip(b,a.x,a.y);
+    const mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy)||1;const bend=0;
+    const c=[mx-dy/L*bend,my+dx/L*bend];
+    e.path=el('path',{class:'ed k'+e.k,d:`M${p0[0]},${p0[1]} Q${c[0]},${c[1]} ${p1[0]},${p1[1]}`},gE);
+    if(e.k==='c'){const q=bezPt(p0,c,p1,.82);e.plus=el('g',{class:'plus'},gE);el('circle',{cx:q[0],cy:q[1],r:13},e.plus);const t=el('text',{x:q[0],y:q[1]+7,'text-anchor':'middle'},e.plus);t.textContent='＋'}
+    (a.es=a.es||[]).push(e);(b.es=b.es||[]).push(e)});
+  // 処方
+  NAMES.forEach(n=>{const nd=ND[n];const f=F[n];const c=sysCol(nd.sys),wc=wCol(nd.w);
+    const g=el('g',{class:'nd'+(nd.hub?' hub':'')+(f.virtual?' virt':''),tabindex:0,role:'button','aria-label':n},gN);nd.g=g;
+    const x0=nd.x-nd.width/2,y0=nd.y-nd.height/2;
+    el('rect',{class:'box',x:x0,y:y0,width:nd.width,height:nd.height,rx:12,fill:nd.hub?tint(c,.8):tint(c,.92),stroke:nd.hub?c:tint(c,.4),'stroke-dasharray':f.virtual?'7 5':''},g);
+    const by=nd.y+(nd.hub?3:-1);let x=x0+13;
+    el('rect',{x,y:by-(nd.hub?24:20),width:nd.pw,height:24,rx:12,fill:nd.hub?c:tint(wc,.84)},g);
+    const tp=el('text',{class:'pw',x:x+nd.pw/2,y:by-(nd.hub?7:3),'text-anchor':'middle',fill:nd.hub?'#fff':wc},g);tp.textContent=nd.w;
+    const tn=el('text',{class:'nm',x:x+nd.pw+8,y:by,'font-size':nd.hub?NMH:NM},g);tn.textContent=n;
+    const ts=el('text',{class:'sub'+(nd.eq?' eq':''),x:x0+13,y:nd.y+(nd.hub?27:22)},g);ts.textContent=nd.sub;
+    g.onclick=()=>{if(!W.dragged)nodeClick(n)};g.onkeydown=e=>{if(e.key==='Enter')nodeClick(n)};
+    g.onmouseenter=()=>hoverNode(n,true);g.onmouseleave=()=>hoverNode(n,false)});
+  const xs=NAMES.flatMap(n=>[ND[n].x-ND[n].width/2,ND[n].x+ND[n].width/2]),ys=NAMES.flatMap(n=>[ND[n].y-ND[n].height/2,ND[n].y+ND[n].height/2]);
+  W.bounds={x:Math.min(...xs)-50,y:Math.min(...ys)-130,w:Math.max(...xs)-Math.min(...xs)+100,h:Math.max(...ys)-Math.min(...ys)+180};
+  svg.classList.add('overall');bindWorld();hubBar();drawInfo();resizeWorld();{const tg=target2D(null);NAMES.forEach(n=>{ND[n].x=tg.T[n][0];ND[n].y=tg.T[n][1]});W.ov=1;setCam(tg.cam.cx,tg.cam.cy,tg.cam.k)}updGeom();W.ready=true;
+  new ResizeObserver(()=>resizeWorld()).observe(wrap);
+}
+/* カメラ */
+function resizeWorld(){if(C3.on)size3();W.vw=wrap.clientWidth;W.vh=wrap.clientHeight;wrap.classList.toggle('narrow',W.vw<1150);if(W.vw&&W.vh){applyCam();if(W.ready&&!C3.on&&view==='nw'){clearTimeout(W.rt);W.rt=setTimeout(()=>{if(!C3.on&&view==='nw')focusPanel(W.focus)},320)}}}
+function topPad(){return MOB()?20:24}
+function fitK(r){const sx=MOB()?50:70;return Math.min(1.1,(W.vw-2*sx)/r.w,(W.vh-topPad()-40)/r.h)}
+function viewOf(r){const k=fitK(r);return{cx:r.x+r.w/2,cy:r.y+r.h/2-(topPad()-40)/2/k,k}}
+function setCam(cx,cy,k){W.cx=cx;W.cy=cy;W.k=k;applyCam()}
+function applyCam(){if(!W.vw)return;svg.classList.toggle('far',W.k<.4);svg.classList.toggle('mid',W.k>=.4&&W.k<.62);const vw=W.vw/W.k,vh=W.vh/W.k;svg.setAttribute('viewBox',`${W.cx-vw/2} ${W.cy-vh/2} ${vw} ${vh}`)}
+function zoomPath(p0,p1){const rho=1.3,r2=rho*rho,r4=r2*r2;const [ux0,uy0,w0]=p0,[ux1,uy1,w1]=p1;const dx=ux1-ux0,dy=uy1-uy0,d2=dx*dx+dy*dy;let S,f;
+  if(d2<1e-6){S=Math.log(w1/w0)/rho;f=t=>[ux0+t*dx,uy0+t*dy,w0*Math.exp(rho*t*S)]}
+  else{const d1=Math.sqrt(d2),b0=(w1*w1-w0*w0+r4*d2)/(2*w0*r2*d1),b1=(w1*w1-w0*w0-r4*d2)/(2*w1*r2*d1),q0=Math.log(Math.sqrt(b0*b0+1)-b0),q1=Math.log(Math.sqrt(b1*b1+1)-b1);S=(q1-q0)/rho;
+    f=t=>{const s=t*S,c0=Math.cosh(q0),u=w0/(r2*d1)*(c0*Math.tanh(rho*s+q0)-Math.sinh(q0));return[ux0+u*dx,uy0+u*dy,w0*c0/Math.cosh(rho*s+q0)]}}
+  f.ms=Math.abs(S)*650;return f}
+let flyTok=0;
+function flyTo(t){const tok=++flyTok;const f=zoomPath([W.cx,W.cy,W.vw/W.k],[t.cx,t.cy,W.vw/t.k]);const ms=RM?0:Math.max(450,Math.min(1500,f.ms));W.flying=true;
+  return new Promise(res=>{const t0=performance.now();const step=now=>{if(tok!==flyTok){res(false);return}
+    const u=ms?Math.min(1,(now-t0)/ms):1;const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;const [x,y,w]=f(e);setCam(x,y,W.vw/w);
+    if(u<1)requestAnimationFrame(step);else{W.flying=false;res(true)}};requestAnimationFrame(step)})}
+/* パネルを選ぶ（配置は動かさず、光らせて寄る） */
+function panelBox(s){const ns=[...PS[s]].filter(n=>F[n].sys===s).map(n=>ND[n]);const xs=ns.flatMap(m=>[m.x-m.width/2,m.x+m.width/2]),ys=ns.flatMap(m=>[m.y-m.height/2,m.y+m.height/2]);
+  const x=Math.min(...xs)-20,y=Math.min(...ys)-20;return{x,y,w:Math.max(...xs)-x+20,h:Math.max(...ys)-y+20}}
+/* ---- 2D：選んだパネルの処方を画面いっぱいに散らして、一定の文字サイズで見せる ---- */
+function mkMap(vals,lo,hi){const v=vals.slice().sort((a,b)=>a-b);const n=v.length;if(n<2)return()=>(lo+hi)/2;
+  const vmin=v[0],vmax=v[n-1],span=Math.max(vmax-vmin,1e-6),sl=(hi-lo)/span;
+  const T=v.map((x,i)=>lo+(hi-lo)*(.5*(x-vmin)/span+.5*i/(n-1)));
+  return x=>{if(x<=vmin)return T[0]+(x-vmin)*sl;if(x>=vmax)return T[n-1]+(x-vmax)*sl;
+    let a=0,b=n-1;while(b-a>1){const m=(a+b)>>1;if(v[m]<=x)a=m;else b=m}
+    return v[b]-v[a]<1e-9?T[a]:T[a]+(T[b]-T[a])*(x-v[a])/(v[b]-v[a])}}
+const OVS=.3;
+function target2D(s){
+  if(!s){const nds=NAMES.map(n=>ND[n]);const sx=MOB()?14:36,top=topPad()+8,bot=64;const k=MOB()?.5:Math.min(.85,Math.max(.55,W.vw/1900));
+    const cxm=nds.reduce((t,d)=>t+d.bx,0)/nds.length,cym=nds.reduce((t,d)=>t+d.by,0)/nds.length;
+    const wx=px=>cxm+(px-W.vw/2)/k,wy=py=>cym+(py-W.vh/2)/k;const rx0=wx(sx),rx1=wx(W.vw-sx),ry0=wy(top),ry1=wy(W.vh-bot);
+    const mx=mkMap(nds.map(d=>d.bx),rx0+70,rx1-70),my=mkMap(nds.map(d=>d.by),ry0+30,ry1-30);
+    const HS=1+OVS;const A=nds.map(d=>{const sc=d.hub?HS:1;return{d,hub:!!d.hub,x:mx(d.bx),y:my(d.by),gx:mx(d.bx),gy:my(d.by),w:d.width*sc,h:d.height*sc}});
+    const clampA=a=>{a.x=Math.max(rx0+a.w/2,Math.min(rx1-a.w/2,a.x));a.y=Math.max(ry0+a.h/2,Math.min(ry1-a.h/2,a.y))};
+    A.forEach(clampA);
+    for(let it=0;it<160;it++){A.forEach(a=>{a.x+=(a.gx-a.x)*.03;a.y+=(a.gy-a.y)*.03});
+      for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j];if(!a.hub&&!b.hub)continue;
+        const ox=(a.w+b.w)/2+14-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+10-Math.abs(a.y-b.y);
+        if(ox>0&&oy>0){const fa=a.hub&&!b.hub?0:(b.hub&&!a.hub?1:.5),fb=1-fa;
+          if(oy<=ox*1.2){const d=(a.y<b.y?-1:1)*oy;a.y+=d*fa;b.y-=d*fb}else{const d=(a.x<b.x?-1:1)*ox;a.x+=d*fa;b.x-=d*fb}}}
+      A.forEach(clampA)}
+    const T={};A.forEach(a=>T[a.d.n]=[a.x,a.y]);return{T,cam:{cx:cxm,cy:cym,k}}}
+  const set=[...PS[s]],nds=set.map(n=>ND[n]);
+  const maxW=Math.max(...nds.map(d=>d.width)),avgW=nds.reduce((t,d)=>t+d.width,0)/nds.length;
+  const sx=MOB()?24:70,top=topPad()+4,bot=22;
+  const k=Math.min(1.1,.92*(W.vw-2*sx)/maxW);
+  const cxm=nds.reduce((t,d)=>t+d.bx,0)/nds.length,cym=nds.reduce((t,d)=>t+d.by,0)/nds.length;
+  const wx=px=>cxm+(px-W.vw/2)/k,wy=py=>cym+(py-W.vh/2)/k;
+  const rx0=wx(sx),rx1=wx(W.vw-sx),ry0=wy(top),ry1=wy(W.vh-bot);
+  const mx=mkMap(nds.map(d=>d.bx),rx0+avgW/2,rx1-avgW/2),my=mkMap(nds.map(d=>d.by),ry0+32,ry1-32);
+  const A=nds.map(d=>({d,x:mx(d.bx),y:my(d.by),gx:mx(d.bx),gy:my(d.by),w:d.width,h:d.height}));
+  const clampA=a=>{a.x=Math.max(rx0+a.w/2,Math.min(rx1-a.w/2,a.x));a.y=Math.max(ry0+a.h/2,Math.min(ry1-a.h/2,a.y))};
+  A.forEach(clampA);
+  for(let it=0;it<180;it++){A.forEach(a=>{a.x+=(a.gx-a.x)*.03;a.y+=(a.gy-a.y)*.03});
+    for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j];
+      const ox=(a.w+b.w)/2+16-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+12-Math.abs(a.y-b.y);
+      if(ox>0&&oy>0){if(oy<=ox*1.2){const d=(a.y<b.y?-1:1)*oy/2;a.y+=d;b.y-=d}else{const d=(a.x<b.x?-1:1)*ox/2;a.x+=d;b.x-=d}}}
+    A.forEach(clampA)}
+  const T={};NAMES.forEach(n=>{const d=ND[n];T[n]=[mx(d.bx),my(d.by)]});A.forEach(a=>T[a.d.n]=[a.x,a.y]);
+  return{T,cam:{cx:cxm,cy:cym,k}}}
+function updGeom(){const ov=W.ov||0;
+  NAMES.forEach(n=>{const d=ND[n];if(!d.g)return;const sc=d.hub?1+OVS*ov:1;d.g.style.transform=`translate(${d.x-d.bx}px,${d.y-d.by}px)`+(sc>1.001?` scale(${sc})`:'')});
+  EL.forEach(e=>{if(!e.path)return;const a=ND[e.a],b=ND[e.b];const p0=clip(a,b.x,b.y),p1=clip(b,a.x,a.y);e.path.setAttribute('d',`M${p0[0]},${p0[1]}L${p1[0]},${p1[1]}`);
+    if(e.plus){const qx=p0[0]+(p1[0]-p0[0])*.82,qy=p0[1]+(p1[1]-p0[1])*.82;const c=e.plus.firstChild,t=e.plus.lastChild;c.setAttribute('cx',qx);c.setAttribute('cy',qy);t.setAttribute('x',qx);t.setAttribute('y',qy+7)}});
+  REL.forEach(e=>{if(!e.path)return;const a=ND[e.s],b=ND[e.t];const p0=clip(a,b.x,b.y),p1=clip(b,a.x,a.y);e.path.setAttribute('d',`M${p0[0]},${p0[1]}L${p1[0]},${p1[1]}`)})}
+const A2={tok:0};
+function go2D(s){const tok=++A2.tok,ft=++flyTok;const tg=target2D(s);const from={};NAMES.forEach(n=>from[n]=[ND[n].x,ND[n].y]);
+  const ov0=W.ov||0,ov1=s?0:1;
+  const f=zoomPath([W.cx,W.cy,W.vw/W.k],[tg.cam.cx,tg.cam.cy,W.vw/tg.cam.k]);const ms=RM?0:Math.max(700,Math.min(1600,f.ms));W.flying=true;
+  const put=e=>{NAMES.forEach(n=>{const a=from[n],b=tg.T[n];ND[n].x=a[0]+(b[0]-a[0])*e;ND[n].y=a[1]+(b[1]-a[1])*e});W.ov=ov0+(ov1-ov0)*e;updGeom()};
+  return new Promise(res=>{const t0=performance.now();const step=now=>{
+    if(tok!==A2.tok){res(false);return}
+    if(ft!==flyTok){put(1);W.flying=false;res(false);return}
+    const u=ms?Math.min(1,(now-t0)/ms):1;const e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;const [x,y,w]=f(e);setCam(x,y,W.vw/w);put(e);
+    if(u<1)requestAnimationFrame(step);else{W.flying=false;res(true)}};requestAnimationFrame(step)})}
+var FLREADY=false;
+function focusPanel(s,opt){opt=opt||{};if(!W.init)initNet();W.focus=s;
+  svg.classList.toggle('focus',!!s);svg.classList.toggle('overall',!s);wrap.classList.toggle('fz',!!s);
+  NAMES.forEach(n=>{const nd=ND[n];const inP=!!s&&PS[s].has(n);nd.g.classList.toggle('mem',inP&&nd.sys===s);nd.g.classList.toggle('fx',inP&&nd.sys!==s)});
+  EL.forEach(e=>{const on=!!s&&e.panels.has(s);e.path.classList.toggle('on',on);if(e.plus)e.plus.classList.toggle('on',on)});
+  REL.forEach(e=>e.path.classList.toggle('on',!!s&&PS[s].has(e.s)&&PS[s].has(e.t)));
+  markBar(s);drawInfo();if(FLREADY)flUpdate();
+  if(s&&current&&!PS[s].has(current))select(null);else syncCmp();
+  C3.dirty=true;if(view==='d3')return focus3D(s,opt);
+  return go2D(s).then(ok=>{if(ok&&opt.then)opt.then();return ok})}
+function goBack(){focusPanel(null);select(null)}
+function step(d){const i=W.focus?ORDER.indexOf(W.focus):(d>0?-1:0);const s=ORDER[(i+d+ORDER.length)%ORDER.length];focusPanel(s)}
+function drawInfo(){const box=$('#finfo');const s=W.focus;
+  const nb=d=>{const i=s?ORDER.indexOf(s):-1;return ORDER[((i<0?(d>0?-1:0):i)+d+ORDER.length)%ORDER.length]};
+  $('#aprev').title='前へ：'+HUB[nb(-1)];$('#anext').title='次へ：'+HUB[nb(1)];
+  
+  if(!s){box.innerHTML='<b>全148処方のつながり</b><span class="mute">　基本処方を選ぶか ‹ › で、その基本処方ページにある処方を光らせて寄ります</span>';return}
+  const mem=[...PS[s]].filter(n=>F[n].sys===s&&!F[n].virtual).length,fx=[...PS[s]].filter(n=>F[n].sys!==s);
+  box.innerHTML=`<b style="color:${sysCol(s)}">${esc(HUB[s])}関連</b><span class="cnt">${ORDER.indexOf(s)+1} / 18</span>
+   <span class="lg"><i class="sw mem" style="border-color:${sysCol(s)}"></i>${esc(SYS[s][0])} ${mem}処方</span>
+   <span class="lg"><i class="sw fx"></i>このページに出てくる他系統 ${fx.length}処方</span>`}
+/* 処方を押したとき */
+function nodeClick(n){const s=F[n].sys;
+  if(!W.focus||!PS[W.focus].has(n)||(HUBSET.has(n)&&s!==W.focus)){focusPanel(s,{then:()=>pulse(n)});return}
+  select(n,false)}
+function focusFormula(n){const s=F[n].sys;
+  if(!W.focus||!PS[W.focus].has(n)){focusPanel(s,{then:()=>pulse(n)});return}
+  if(view==='d3'){pulse(n);return}
+  const nd=ND[n];const sx=(nd.x-W.cx)*W.k+W.vw/2,sy=(nd.y-W.cy)*W.k+W.vh/2;
+  if(sx<80||sx>W.vw-80||sy<topPad()||sy>W.vh-50)flyTo({cx:nd.x,cy:nd.y,k:Math.max(W.k,.6)}).then(()=>pulse(n));else pulse(n)}
+function pulse(n){if(view==='d3'){C3.pulse={n,t0:performance.now()};C3.dirty=true;return}const nd=ND[n];const c=el('circle',{class:'pulse',cx:nd.x,cy:nd.y,r:Math.max(70,nd.width/2+14)},gN);
+  c.style.transformOrigin=`${nd.x}px ${nd.y}px`;c.style.transformBox='view-box';setTimeout(()=>c.remove(),2400)}
+function hoverNode(n,on){C3.dirty=true;const nd=ND[n];if(nd.g)nd.g.classList.toggle('hov',on);(nd.es||[]).forEach(e=>{e.path.classList.toggle('hot',on);if(e.plus)e.plus.classList.toggle('hot',on)});
+  const tb=$('#tb');const tr=tb&&tb.querySelector(`tr[data-n="${CSS.escape(n)}"]`);if(tr)tr.classList.toggle('hov',on)}
+function markSel(n){C3.dirty=true;if(!W.init)return;NAMES.forEach(m=>ND[m].g.classList.toggle('sel',m===n))}
+/* 操作 */
+function bindWorld(){const P=new Map();let st=null,pin=null;W.dragged=false;
+  const toW=(x,y)=>{const r=svg.getBoundingClientRect();return{x:W.cx+(x-r.left-W.vw/2)/W.k,y:W.cy+(y-r.top-W.vh/2)/W.k}};
+  svg.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});W.dragged=false;
+    if(P.size===1)st={x:e.clientX,y:e.clientY,cx:W.cx,cy:W.cy,id:e.pointerId};
+    if(P.size===2){const a=[...P.values()];pin={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),k:W.k,m:toW((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2)}}});
+  svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size===2&&pin){const a=[...P.values()];const k=Math.max(.03,Math.min(3,pin.k*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/pin.d));const r=svg.getBoundingClientRect();const mx=(a[0].x+a[1].x)/2-r.left,my=(a[0].y+a[1].y)/2-r.top;
+      flyTok++;W.flying=false;W.dragged=true;setCam(pin.m.x-(mx-W.vw/2)/k,pin.m.y-(my-W.vh/2)/k,k);return}
+    if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!W.dragged&&Math.hypot(dx,dy)>6){W.dragged=true;flyTok++;W.flying=false;svg.classList.add('grab');try{svg.setPointerCapture(st.id)}catch(_){}}
+    if(W.dragged)setCam(st.cx-dx/W.k,st.cy-dy/W.k,W.k)});
+  const up=e=>{P.delete(e.pointerId);if(P.size<2)pin=null;if(!P.size){st=null;svg.classList.remove('grab');if(W.dragged)setTimeout(()=>W.dragged=false,0)}};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('wheel',e=>{e.preventDefault();flyTok++;W.flying=false;const m=toW(e.clientX,e.clientY);const k=Math.max(.03,Math.min(3,W.k*Math.exp(-e.deltaY*.0013)));
+    setCam(m.x-(m.x-W.cx)*W.k/k,m.y-(m.y-W.cy)*W.k/k,k)},{passive:false});
+  const zoomBy=f=>{if(view==='d3'){tween3({theta:C3.theta,phi:C3.phi,r:C3.r/f,t:C3.t.slice()},350);C3.settle=25;return}flyTo({cx:W.cx,cy:W.cy,k:Math.max(.03,Math.min(3,W.k*f))})};
+  $('#zin').onclick=()=>zoomBy(1.35);$('#zout').onclick=()=>zoomBy(1/1.35);
+  $('#zfit').onclick=()=>focusPanel(W.focus);$('#zall').onclick=()=>{C3.all=!C3.all;$('#zall').setAttribute('aria-pressed',C3.all);C3.dirty=true;C3.settle=10;C3.transUntil=performance.now()+500};$('#zmode').onclick=()=>{C3.grab=!C3.grab;$('#zmode').textContent=C3.grab?'回す':'動かす';$('#zmode').setAttribute('aria-pressed',C3.grab);cv.style.cursor=C3.grab?'move':'grab'};
+  $('#aback').onclick=goBack;$('#ptog').onclick=()=>{panel.classList.toggle('off');updTog()};$('#aprev').onclick=()=>step(-1);$('#anext').onclick=()=>step(1);
+  document.addEventListener('keydown',e=>{if(view==='ov'||e.target.closest('input,textarea'))return;if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}if(e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='Escape'&&W.focus){goBack();e.preventDefault()}});
+  svg.addEventListener('click',e=>{if(W.dragged)return;if(!e.target.closest('.nd')&&current)select(null)});
+}
+/* 「証で絞る」ボタン（基本処方の列の一番上） */
+function FLBTN(){return '<button id="hflt" aria-pressed="'+FL.on+'" aria-controls="flpane" title="八綱と気血水で処方を絞る"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13l-5 6v5l-3 1.5v-6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>証で絞る<span class="chev" aria-hidden="true">▼</span></button>'}
+/* 基本処方ボタン（つながり順） */
+function hubBar(){const box=$('#hubbar');
+  box.innerHTML=FLBTN()+'<span class="flsep"></span><button id="hback" class="back" title="全体表示へ戻る（Esc）">← 戻る</button><span class="lab">基本処方</span>'+ORDER.map(s=>`<button data-s="${s}" style="border-color:${sysCol(s)};color:${sysCol(s)}" aria-pressed="false">${esc(HUB[s])}</button>`).join('')+
+  '<span class="tools"><button id="hrel" aria-pressed="false">共通生薬の線</button></span>';
+  box.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>focusPanel(b.dataset.s));
+  $('#hback').onclick=goBack;$('#hflt').onclick=()=>flOpen(!FL.on);
+  $('#hrel').onclick=()=>{const on=!svg.classList.contains('showrel');svg.classList.toggle('showrel',on);C3.dirty=true;$('#hrel').setAttribute('aria-pressed',on)}}
+function markBar(s){$('#hubbar').classList.toggle('hasf',!!s);document.querySelectorAll('#hubbar button[data-s]').forEach(b=>{const on=b.dataset.s===s;b.setAttribute('aria-pressed',on);b.style.background=on?sysCol(b.dataset.s):'#fff';if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})})}
+
+/* ================= 生薬構成比較表（右側の説明の下） ================= */
+const TB={s:null,herb:null};
+function cmpSys(){return W.focus||(current?F[current].sys:null)}
+function syncCmp(){const s=cmpSys();if(!s||!$('#cmpbox'))return;if(TB.s!==s||!$('#tb'))renderCmp(s);cmpSel(current)}
+function renderCmp(s){if(!s)return;const box=$('#cmpbox');const old=box.querySelector('.cmpw');const sl=old?old.scrollLeft:0,stp=old?old.scrollTop:0;
+  TB.s=s;const T=T1[s],col=sysCol(s),H=HUB[s];
+  const mem=T.rows.slice();NAMES.forEach(n=>{if(F[n].sys===s&&!mem.includes(n))mem.push(n)});
+  const fx=[...PS[s]].filter(n=>F[n].sys!==s);
+  const cols=T.cols,colset=new Set(cols.map(c=>c[0]));const keys=cols.filter(c=>c[2]).map(c=>c[0]);
+  const last=(fx.length?fx:mem)[(fx.length?fx:mem).length-1];
+  const row=n=>{const hs=new Set(F[n].herbs),other=F[n].herbs.filter(x=>!colset.has(x));const act=T.act[n]||nodeWord(n);
+    return `<tr class="row${n===last?' last':''}" data-n="${esc(n)}"><td class="n">${n===H?'★':''}${esc(n)}${F[n].virtual?'<span class="vm">（保険外）</span>':''}</td>${cols.map(c=>`<td class="${c[2]?'k':''}${TB.herb===c[0]&&hs.has(c[0])?' hh':''}">${hs.has(c[0])?'●':''}</td>`).join('')}<td class="r">${other.map(x=>`<span${TB.herb===x?' class="hx"':''}>${esc(x)}</span>`).join('・')}</td><td class="m">${esc(act)}</td></tr>`};
+  const dv=`<tr class="dv"><td class="n" style="background:#EEF1EE">他系統の処方</td>${cols.map(c=>`<td class="${c[2]?'k':''}"></td>`).join('')}<td class="r"></td><td class="m"></td></tr>`;
+  box.innerHTML=`<h3>${esc(H)}関連：生薬の構成比較（${mem.length+fx.length}処方）</h3>
+   <div class="meta">縦の枠＝このパネルの肝となる生薬：${keys.map(k=>`<i>${esc(k)}</i>`).join('')}<br>行を押すと図のその処方へ、生薬名を押すとその生薬を含む処方を図で光らせます。${TB.herb?` <b>${esc(TB.herb)}</b> を光らせ中（押すと解除）`:''}</div>
+   <div class="cmpw"><table id="tb" style="--kc:${col}"><thead><tr><th class="n">処方</th>${cols.map(c=>`<th class="${c[2]?'k':''}${TB.herb===c[0]?' hh':''}" data-h="${esc(c[0])}" title="${esc(c[0])}を含む処方を図で光らせる">${esc(c[0])}<small>${c[1]}</small></th>`).join('')}<th class="r">その他の生薬</th><th class="m">作用</th></tr></thead><tbody>${mem.map(row).join('')}${fx.length?dv+fx.map(row).join(''):''}</tbody></table></div>`;
+  const w=box.querySelector('.cmpw');w.scrollLeft=sl;w.scrollTop=stp;
+  box.querySelectorAll('tr.row').forEach(tr=>{const n=tr.dataset.n;tr.onmouseenter=()=>hoverNode(n,true);tr.onmouseleave=()=>hoverNode(n,false)});
+  cmpSel(current,true)}
+function cmpSel(n,quiet){const tb=$('#tb');if(!tb)return;let hit=null;tb.querySelectorAll('tr.row').forEach(tr=>{const on=tr.dataset.n===n;tr.classList.toggle('sel',on);if(on)hit=tr});
+  if(hit&&!quiet){const w=$('.cmpw');const y=hit.offsetTop;if(y<w.scrollTop+34||y>w.scrollTop+w.clientHeight-hit.offsetHeight-6)w.scrollTo({top:Math.max(0,y-w.clientHeight/2),behavior:RM?'auto':'smooth'})}}
+function herbHL(h){TB.herb=h;C3.dirty=true;if(W.init)NAMES.forEach(n=>ND[n].g.classList.toggle('herb',!!h&&F[n].herbs.includes(h)));if(TB.s)renderCmp(TB.s)}
+
+/* ================= 3D（証の空間） ================= */
+/* 横＝虚実（右ほど実・攻める）、縦＝寒熱（上ほど熱を冷ます処方）、奥行き＝表裏（手前ほど表）。値は構成生薬からの概算 */
+const C3={init:false,on:false,theta:Math.PI/2,phi:Math.PI/2,r:3200,t:[0,0,0],tw:null,dirty:true,hover:null,pulse:null,off:{},settle:0,st:{},ea:[],transUntil:0,tl:0,lsi:0};
+const cv=$('#c3'),cx3=cv.getContext('2d');
+const S3=4.2,FOV=34*Math.PI/180;
+const NB={};const CSF=()=>MOB()?.62:1;// 3D位置とカードの大きさ（画面px）
+function cardSize(n){const nd=ND[n];const hub=nd.hub;const nm=tw(n,hub?24:19,1),pw=tw(nd.w,12,1)+14,sw=tw(nd.sub,12,nd.eq);
+  return{w:Math.max(pw+6+nm,sw)+20,h:hub?54:48,pw,nm}}
+function labelSize(n){const nd=ND[n],hub=nd.hub;const nf=hub?21:17,pf=11;const nm=tw(n,nf,1),pw=tw(nd.w,pf,1)+12;return{nf,pf,nm,pw,w:pw+6+nm+16,h:hub?32:26}}
+function layout3D(){
+  NAMES.forEach(n=>{const p=D.p3[n];const cs=cardSize(n);NB[n]={n,x:p[0]*S3,y:p[1]*S3,z:p[2]*S3,ax:p[0]*S3,ay:p[1]*S3,az:p[2]*S3,cs,ls:labelSize(n),rad:Math.max(cs.w,cs.h*2.2)/2+26}});
+  const A=NAMES.map(n=>NB[n]);
+  for(let it=0;it<700;it++){
+    if(it<500){EL.forEach(e=>{const a=NB[e.a],b=NB[e.b];const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,d=Math.hypot(dx,dy,dz)||1;const L=a.rad+b.rad+60;if(d<=L)return;const f=(d-L)/d*.012;
+        a.x+=dx*f;a.y+=dy*f;a.z+=dz*f;b.x-=dx*f;b.y-=dy*f;b.z-=dz*f});
+      A.forEach(o=>{o.x+=(o.ax-o.x)*.02;o.y+=(o.ay-o.y)*.02;o.z+=(o.az-o.z)*.02})}
+    let mv=0;
+    for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j];const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,d=Math.hypot(dx,dy,dz)||.01;const m=a.rad+b.rad;
+      if(d<m){mv++;const f=(m-d)/d*.5;a.x-=dx*f;a.y-=dy*f;a.z-=dz*f;b.x+=dx*f;b.y+=dy*f;b.z+=dz*f}}
+    if(it>=500&&!mv)break}
+  const c=[0,1,2].map(i=>A.reduce((t,o)=>t+[o.x,o.y,o.z][i],0)/A.length);A.forEach(o=>{o.x-=c[0];o.y-=c[1];o.z-=c[2]});
+  C3.R=Math.max(...A.map(o=>Math.hypot(o.x,o.y,o.z)))}
+/* カメラ */
+function camBasis(th,ph){const d=[Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)];// 注視点からカメラへの向き
+  const up0=[0,1,0];let r=[up0[1]*d[2]-up0[2]*d[1],up0[2]*d[0]-up0[0]*d[2],up0[0]*d[1]-up0[1]*d[0]];const rl=Math.hypot(...r)||1;r=r.map(v=>v/rl);
+  const u=[d[1]*r[2]-d[2]*r[1],d[2]*r[0]-d[0]*r[2],d[0]*r[1]-d[1]*r[0]];return{d,r,u}}
+function proj(B,o){const p=[o.x-C3.t[0]-B.d[0]*C3.r,o.y-C3.t[1]-B.d[1]*C3.r,o.z-C3.t[2]-B.d[2]*C3.r];
+  const z=-(p[0]*B.d[0]+p[1]*B.d[1]+p[2]*B.d[2]);if(z<20)return null;const k=C3.f/z;
+  return{x:C3.w/2+(p[0]*B.r[0]+p[1]*B.r[1]+p[2]*B.r[2])*k,y:C3.h/2-(p[0]*B.u[0]+p[1]*B.u[1]+p[2]*B.u[2])*k,k,z}}
+function size3(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;const d=devicePixelRatio||1;cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';cx3.setTransform(d,0,0,d,0,0);
+  C3.w=w;C3.h=h;C3.f=h/2/Math.tan(FOV/2);C3.dirty=true}
+/* 重なりの少ない向きを探す */
+function setOf(s){return s?[...PS[s]]:NAMES.filter(n=>HUBSET.has(n))}
+function bestView(s){const ns=setOf(s).map(n=>NB[n]);const c=[0,1,2].map(i=>ns.reduce((t,o)=>t+[o.x,o.y,o.z][i],0)/ns.length);
+  // 処方名は点の外側に並べるので、左右・上下に名札ぶんの余白を残して距離を決める
+  const cf=CSF();const top=topPad(),side=MOB()?40:74;const lm=Math.round(Math.min(C3.w*.17,175*cf)),lt=Math.round(30*cf);
+  const X0=side+lm,X1=C3.w-side-lm,Y0=top+lt,Y1=C3.h-30-lt;const vw=X1-X0,vh=Y1-Y0;let best=null;
+  for(let ph=50;ph<=130;ph+=8)for(let th=0;th<360;th+=10){const B=camBasis(th*Math.PI/180,ph*Math.PI/180);
+    const P=ns.map(o=>{const v=[o.x-c[0],o.y-c[1],o.z-c[2]];return[v[0]*B.r[0]+v[1]*B.r[1]+v[2]*B.r[2],v[0]*B.u[0]+v[1]*B.u[1]+v[2]*B.u[2]]});
+    const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);const bw=Math.max(...xs)-Math.min(...xs)+1,bh=Math.max(...ys)-Math.min(...ys)+1;
+    const k=Math.min(vw/(bw+30),vh/(bh+30),2.2);
+    let ov=0;for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){
+      const ox=30-Math.abs(P[i][0]-P[j][0])*k,oy=30-Math.abs(P[i][1]-P[j][1])*k;if(ox>0&&oy>0)ov+=ox*oy}
+    let dth=Math.abs(((th*Math.PI/180-C3.theta)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);
+    const score=ov*3-k*4000-(B.d[2]>0?300:0)+dth*60+Math.abs(ph-90)*8;
+    if(!best||score<best.score)best={score,th:th*Math.PI/180,ph:ph*Math.PI/180,k,c}}
+  // 透視なので、ほぼ同じ見え方になる距離へ
+  const B=camBasis(best.th,best.ph);
+  const pr=(o,r,tt)=>{const p=[o.x-tt[0]-B.d[0]*r,o.y-tt[1]-B.d[1]*r,o.z-tt[2]-B.d[2]*r];const z=-(p[0]*B.d[0]+p[1]*B.d[1]+p[2]*B.d[2]);if(z<30)return null;const k=C3.f/z;
+    return[C3.w/2+(p[0]*B.r[0]+p[1]*B.r[1]+p[2]*B.r[2])*k,C3.h/2-(p[0]*B.u[0]+p[1]*B.u[1]+p[2]*B.u[2])*k]};
+  const box=(r,tt)=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const o of ns){const q=pr(o,r,tt);if(!q)return null;const hw=9,hh=9;
+    x0=Math.min(x0,q[0]-hw);x1=Math.max(x1,q[0]+hw);y0=Math.min(y0,q[1]-hh);y1=Math.max(y1,q[1]+hh)}return{x0,x1,y0,y1}};
+  let tt=best.c.slice(),r=C3.f/best.k;
+  for(let pass=0;pass<4;pass++){let lo=150,hi=60000;
+    for(let i=0;i<32;i++){const mid=Math.sqrt(lo*hi);const bb=box(mid,tt);if(bb&&bb.x1-bb.x0<=X1-X0&&bb.y1-bb.y0<=Y1-Y0)hi=mid;else lo=mid}
+    r=hi;const bb=box(r,tt);if(!bb)break;const dx=(bb.x0+bb.x1)/2-(X0+X1)/2,dy=(bb.y0+bb.y1)/2-(Y0+Y1)/2;const s=r/C3.f;
+    tt=tt.map((v,i)=>v+(B.r[i]*dx-B.u[i]*dy)*s)}
+  return{theta:best.th,phi:best.ph,r:r*1.04,t:tt}}
+function tween3(to,ms){const fr={theta:C3.theta,phi:C3.phi,r:C3.r,t:C3.t.slice()};let dth=((to.theta-fr.theta)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;
+  C3.tw={fr,to:{...to,theta:fr.theta+dth},t0:performance.now(),ms:RM?0:ms};C3.dirty=true;
+  return new Promise(res=>C3.tw.res=res)}
+function focus3D(s,opt){if(!C3.init)return Promise.resolve();C3.pan=[0,0];C3.off={};C3.settle=40;C3.lsi=0;C3.transUntil=performance.now()+1500;const v=bestView(s);
+  return tween3(v,950).then(ok=>{if(opt&&opt.then)opt.then()})}
+/* 描画 */
+function rr(x,y,w,h,r){cx3.beginPath();cx3.moveTo(x+r,y);cx3.arcTo(x+w,y,x+w,y+h,r);cx3.arcTo(x+w,y+h,x,y+h,r);cx3.arcTo(x,y+h,x,y,r);cx3.arcTo(x,y,x+w,y,r);cx3.closePath()}
+/* 処方名は点の外側に、一定の大きさで並べる（ノード・リンクをなるべく避ける） */
+const segHit=(g,x0,y0,x1,y1)=>{let t0=0,t1=1;const dx=g.x2-g.x1,dy=g.y2-g.y1;const p=[-dx,dx,-dy,dy],q=[g.x1-x0,x1-g.x1,g.y1-y0,y1-g.y1];
+  for(let i=0;i<4;i++){if(p[i]===0){if(q[i]<0)return false}else{const r=q[i]/p[i];if(p[i]<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}return true};
+function layoutLabels(LB,segs,x0,y0,x1,y1){const N=LB.length;if(!N)return{sc:1,R:[]};
+  const cxm=LB.reduce((t,o)=>t+o.ax,0)/N,cym=LB.reduce((t,o)=>t+o.ay,0)/N;
+  let rx=8,ry=8;LB.forEach(o=>{rx=Math.max(rx,Math.abs(o.ax-cxm)+10);ry=Math.max(ry,Math.abs(o.ay-cym)+10)});
+  const SC=[1.3,1.2,1.1,1.0,.9];
+  const attempt=sc=>{
+    const R=LB.map((o,i)=>{const w=o.w0*sc,h=o.h0*sc;let dx=o.ax-cxm,dy=o.ay-cym,d=Math.hypot(dx,dy);
+      if(d<1){const a=i*2.399;dx=Math.cos(a);dy=Math.sin(a);d=1}dx/=d;dy/=d;
+      const t=1/Math.sqrt((dx/rx)*(dx/rx)+(dy/ry)*(dy/ry));
+      const e=Math.min(Math.abs(dx)>1e-6?w/2/Math.abs(dx):1e9,Math.abs(dy)>1e-6?h/2/Math.abs(dy):1e9)+8;
+      const ex=Math.max(0,Math.min(t-d,60));let gx=o.ax+dx*(ex+e),gy=o.ay+dy*(ex+e);if(gx-w/2<x0||gx+w/2>x1)gx=o.ax-dx*(ex+e);if(gy-h/2<y0||gy+h/2>y1)gy=o.ay-dy*(ex+e);
+      return{n:o.n,ax:o.ax,ay:o.ay,z:o.z,rd:o.rd,w,h,gx,gy,x:gx,y:gy}});
+    const clamp=a=>{a.x=Math.max(x0+a.w/2,Math.min(x1-a.w/2,a.x));a.y=Math.max(y0+a.h/2,Math.min(y1-a.h/2,a.y))};
+    R.forEach(clamp);
+    for(let it=0;it<40;it++){
+      R.forEach(a=>{a.x+=(a.gx-a.x)*.05;a.y+=(a.gy-a.y)*.05});
+      for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=R[i],b=R[j];const ox=(a.w+b.w)/2+6-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+4-Math.abs(a.y-b.y);
+        if(ox>0&&oy>0){if(oy<=ox*1.5){const d=(a.y<b.y?-1:1)*oy/2;a.y+=d;b.y-=d}else{const d=(a.x<b.x?-1:1)*ox/2;a.x+=d;b.x-=d}}}
+      for(const a of R){for(const b of R){const r=b.rd+4;const nx=Math.max(a.x-a.w/2,Math.min(a.x+a.w/2,b.ax)),ny=Math.max(a.y-a.h/2,Math.min(a.y+a.h/2,b.ay));
+          const vx=b.ax-nx,vy=b.ay-ny,dd=Math.hypot(vx,vy);
+          if(dd<r){if(dd>.01){a.x-=vx/dd*(r-dd);a.y-=vy/dd*(r-dd)}else{a.y+=(a.y>=b.ay?1:-1)*(a.h/2+r-Math.abs(a.y-b.ay))}}}
+        for(const g of segs){if(g.a===a.n||g.b===a.n)continue;if(segHit(g,a.x-a.w/2-2,a.y-a.h/2-2,a.x+a.w/2+2,a.y+a.h/2+2)){
+          const dx=g.x2-g.x1,dy=g.y2-g.y1,L=Math.hypot(dx,dy)||1;const nx=-dy/L,ny=dx/L;const sd=((a.x-g.x1)*nx+(a.y-g.y1)*ny)>=0?1:-1;a.x+=nx*sd*4;a.y+=ny*sd*4}}}
+      R.forEach(clamp)}
+    let cost=0;
+    for(let i=0;i<N;i++){const a=R[i];for(let j=i+1;j<N;j++){const b=R[j];const ox=(a.w+b.w)/2-Math.abs(a.x-b.x),oy=(a.h+b.h)/2-Math.abs(a.y-b.y);if(ox>.5&&oy>.5)cost+=ox*oy}
+      for(const b of R){const nx=Math.max(a.x-a.w/2,Math.min(a.x+a.w/2,b.ax)),ny=Math.max(a.y-a.h/2,Math.min(a.y+a.h/2,b.ay));const dd=Math.hypot(b.ax-nx,b.ay-ny);if(dd<b.rd)cost+=(b.rd-dd+1)*20}
+      for(const g of segs){if(g.a===a.n||g.b===a.n)continue;if(segHit(g,a.x-a.w/2,a.y-a.h/2,a.x+a.w/2,a.y+a.h/2))cost+=5}}
+    return{R,cost}};
+  let i=Math.max(0,Math.min(SC.length-1,C3.lsi||0));let res=attempt(SC[i]);
+  if(res.cost<=260){while(i>0){const r2=attempt(SC[i-1]);if(r2.cost<=260){i--;res=r2}else break}}
+  else{while(i<SC.length-1){i++;res=attempt(SC[i]);if(res.cost<=260)break}}
+  C3.lsi=i;res.sc=SC[i];return res}
+function mkMap3(vals,lo,hi){const v=vals.slice().sort((a,b)=>a-b);const n=v.length;if(n<2)return()=>(lo+hi)/2;
+  const vmin=v[0],vmax=v[n-1],span=Math.max(vmax-vmin,1e-6),sl=(hi-lo)/span;
+  const T=v.map((x,i)=>lo+(hi-lo)*(.5*(x-vmin)/span+.5*i/(n-1)));
+  return x=>{if(x<=vmin)return T[0]+(x-vmin)*sl;if(x>=vmax)return T[n-1]+(x-vmax)*sl;
+    let a=0,b=n-1;while(b-a>1){const m=(a+b)>>1;if(v[m]<=x)a=m;else b=m}
+    return v[b]-v[a]<1e-9?T[a]:T[a]+(T[b]-T[a])*(x-v[a])/(v[b]-v[a])}}
+const HIT=[];
+function draw3(now){const ctx=cx3,W3=C3.w,H3=C3.h;if(!W3)return;ctx.clearRect(0,0,W3,H3);now=now||performance.now();
+  const B=camBasis(C3.theta,C3.phi);const s=W.focus,PSs=s?PS[s]:null,herb=TB.herb,cf=CSF();
+  const sd=MOB()?40:62;
+  const raw={};NAMES.forEach(n=>{const p=proj(B,NB[n]);if(p)raw[n]=p});
+  const fa=flActive();const isC=n=>fa?FL.lab.has(n):s?PSs.has(n):HUBSET.has(n);
+  const cardN=NAMES.filter(n=>raw[n]&&isC(n));
+  // 画面いっぱいに散らす（縦横それぞれ、順序を保ったまま均等寄りに引き伸ばす）
+  const mapN=C3.all||(fa&&cardN.length<3)?NAMES.filter(n=>raw[n]):cardN;const mx=mkMap3(mapN.map(n=>raw[n].x),sd+100,W3-sd-100),my=mkMap3(mapN.map(n=>raw[n].y),46,H3-46);
+  const T={};NAMES.forEach(n=>{const p=raw[n];if(p)T[n]={x:mx(p.x),y:my(p.y),z:p.z,k:p.k}});
+  const dsc=n=>Math.min(1.3,Math.max(.75,Math.sqrt(T[n].k*C3.r/C3.f)));
+  const LB=cardN.map(n=>{const ls=NB[n].ls;return{n,ax:T[n].x,ay:T[n].y,z:T[n].z,w0:ls.w*cf,h0:ls.h*cf,rd:(ND[n].hub?8:6)*dsc(n)}});
+  const segs=[];EL.forEach(e=>{if(T[e.a]&&T[e.b]&&isC(e.a)&&isC(e.b)&&(fa||!s||e.panels.has(s)))segs.push({a:e.a,b:e.b,x1:T[e.a].x,y1:T[e.a].y,x2:T[e.b].x,y2:T[e.b].y})});
+  const LY=layoutLabels(LB,segs,sd,8,W3-sd,H3-8);const lab={};const PX=(C3.pan||[0,0])[0],PY=(C3.pan||[0,0])[1];LY.R.forEach(a=>{a.x+=PX;a.y+=PY;lab[a.n]=a});NAMES.forEach(n=>{if(T[n]){T[n].x+=PX;T[n].y+=PY}});
+  // 表示位置をなめらかに追従させる
+  const st=C3.st;const dt=Math.min(60,now-(C3.tl||now));C3.tl=now;const tr=now<C3.transUntil;const f=tr?1-Math.exp(-dt/130):1;const lerp=(a,b)=>a+(b-a)*f;
+  NAMES.forEach(n=>{const t=T[n];if(!t)return;const c=isC(n);const ft=fa?FL.tier[n]:null;const rd=c?(ND[n].hub?8:6)*dsc(n):(s||ft==='far'?3.6:4.6)*dsc(n);const da=c?1:fa?(ft==='far'?.05:ft==='near'?.4:.85):(s?.45:.8);let u=st[n];const a=lab[n];
+    if(!u){u=st[n]={x:t.x,y:t.y,r:rd,da,la:c?1:0}}else{u.x=lerp(u.x,t.x);u.y=lerp(u.y,t.y);u.r=lerp(u.r,rd);u.da=lerp(u.da,da);u.la=lerp(u.la,c?1:0)}
+    if(a){if(u.lx==null){u.lx=a.x;u.ly=a.y;u.lw=a.w;u.lh=a.h}else{u.lx=lerp(u.lx,a.x);u.ly=lerp(u.ly,a.y);u.lw=lerp(u.lw,a.w);u.lh=lerp(u.lh,a.h)}}
+    u.z=t.z;u.tc=c});
+  const hotN=n=>n===current||n===C3.hover;
+  HIT.length=0;
+  // 線
+  EL.forEach((e,i)=>{const a=st[e.a],b=st[e.b];if(!a||!b)return;const on=s?e.panels.has(s):true;const hot=C3.hover&&(e.a===C3.hover||e.b===C3.hover);
+    const ta=hot?1:fa?(isC(e.a)&&isC(e.b)?.6:.04):s?(on?.9:.06):.28;C3.ea[i]=C3.ea[i]==null?ta:lerp(C3.ea[i],ta);
+    ctx.globalAlpha=C3.ea[i];ctx.strokeStyle=e.k==='c'?'#D9822B':(s&&on?'#5B676A':'#98A3A1');ctx.lineWidth=hot?4:(s&&on?(e.k==='c'?3:2.4):1.2);
+    ctx.setLineDash(e.k==='r'||e.k==='x'?[3,6]:[]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()});
+  ctx.setLineDash([]);
+  if(svg.classList.contains('showrel'))REL.forEach(e=>{const a=st[e.s],b=st[e.t];if(!a||!b)return;const on=s?PSs.has(e.s)&&PSs.has(e.t):true;ctx.globalAlpha=on?.6:.05;ctx.strokeStyle='#7E8C89';ctx.lineWidth=1.4;ctx.setLineDash([2,7]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()});
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+  const order=NAMES.filter(n=>st[n]&&T[n]).sort((a,b)=>st[b].z-st[a].z);
+  // 点（ノード）
+  order.forEach(n=>{const u=st[n],nd=ND[n],hl=herb&&F[n].herbs.includes(herb);const c=(flActive()&&FL.tier[n]!=='full'&&!u.tc)?'#9AA3A1':sysCol(nd.sys);
+    ctx.globalAlpha=hl?1:u.da;ctx.fillStyle=hl?'#E0A800':c;ctx.beginPath();ctx.arc(u.x,u.y,hl?Math.max(u.r,7):u.r,0,7);ctx.fill();
+    if(u.la>.5){ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();if(nd.hub){ctx.strokeStyle=c;ctx.beginPath();ctx.arc(u.x,u.y,u.r+4,0,7);ctx.stroke()}}
+    if(hotN(n)){ctx.globalAlpha=1;ctx.strokeStyle='#2F6FB0';ctx.lineWidth=3;ctx.beginPath();ctx.arc(u.x,u.y,u.r+(u.la>.5?6:4),0,7);ctx.stroke()}
+    HIT.push({n,x:u.x-10,y:u.y-10,w:20,h:20})});
+  ctx.globalAlpha=1;
+  // 引き出し線
+  order.forEach(n=>{const u=st[n];if(u.la<.03||u.lx==null)return;const nd=ND[n],c=sysCol(nd.sys),mem=fa||!s||nd.sys===s;
+    const x0=u.lx-u.lw/2,y0=u.ly-u.lh/2;const nx=Math.max(x0,Math.min(x0+u.lw,u.x)),ny=Math.max(y0,Math.min(y0+u.lh,u.y));
+    ctx.globalAlpha=u.la*(hotN(n)?1:mem?.55:.4);ctx.strokeStyle=hotN(n)?'#2F6FB0':c;ctx.lineWidth=hotN(n)?2.6:1.2;ctx.beginPath();ctx.moveTo(u.x,u.y);ctx.lineTo(nx,ny);ctx.stroke()});
+  // 全処方名モード：小さな文字で、点のそばの空いた所へ（添付の3D図と同様の6方向探索）
+  if(C3.all){const fz=Math.max(9,10.5*cf);ctx.font=`700 ${fz}px ${FONT}`;ctx.textBaseline='middle';ctx.textAlign='left';
+    const placed=[];order.forEach(n=>{const u=st[n];if(u.la>.5&&u.lx!=null)placed.push({x:u.lx-u.lw/2-2,y:u.ly-u.lh/2-2,w:u.lw+4,h:u.lh+4})});
+    order.forEach(n=>{const u=st[n];if(u.tc&&u.la>.5)return;const t=n,w=ctx.measureText(t).width+2,h=fz+3,r=u.r+3;
+      const C=[[u.x+r,u.y-h/2],[u.x-r-w,u.y-h/2],[u.x+r*.5,u.y-r-h],[u.x+r*.5,u.y+r],[u.x-w/2,u.y-r-h-1],[u.x-w/2,u.y+r+1],[u.x+r+10,u.y-h/2-8],[u.x-r-w-10,u.y+h/2-4]];
+      const hit=(x,y)=>x<4||y<4||x+w>W3-4||y+h>H3-4||placed.some(q=>x<q.x+q.w&&x+w>q.x&&y<q.y+q.h&&y+h>q.y);
+      let ok=C.find(([x,y])=>!hit(x,y)),dim=1;if(!ok){ok=C[0];dim=.45}
+      placed.push({x:ok[0],y:ok[1],w,h});
+      const nd=ND[n],c=sysCol(nd.sys),mem=fa||!s||nd.sys===s,hl=herb&&F[n].herbs.includes(herb);
+      ctx.globalAlpha=dim*(hl?1:mem?.95:.75);ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.92)';ctx.strokeText(t,ok[0]+1,ok[1]+h/2+1);
+      ctx.fillStyle=hl?'#8A6500':mem?'#1F2A2C':'#4A5659';ctx.fillText(t,ok[0]+1,ok[1]+h/2+1);
+      HIT.push({n,x:ok[0],y:ok[1],w,h})});
+    ctx.globalAlpha=1}
+  // 処方名
+  ctx.textBaseline='middle';
+  order.forEach(n=>{const u=st[n];if(u.la<.03||u.lx==null)return;const nd=ND[n],c=sysCol(nd.sys),wc=wCol(nd.w);const mem=fa||!s||nd.sys===s;const hl=herb&&F[n].herbs.includes(herb);const ls=NB[n].ls;
+    const fs=u.lw/(ls.w*cf)*cf;const x0=u.lx-u.lw/2,y0=u.ly-u.lh/2,cy=u.ly;
+    ctx.globalAlpha=u.la*(mem?1:.8);ctx.shadowColor='rgba(30,40,40,.16)';ctx.shadowBlur=8*fs;ctx.shadowOffsetY=2*fs;
+    rr(x0,y0,u.lw,u.lh,8*fs);ctx.fillStyle=hl?'#FFE9A6':nd.hub?tint(c,.8):(mem?tint(c,.93):'#fff');ctx.fill();ctx.shadowColor='transparent';
+    ctx.lineWidth=(hotN(n)?4:nd.hub?3:2)*fs;ctx.strokeStyle=hotN(n)?'#2F6FB0':hl?'#D9A400':(nd.hub?c:tint(c,mem?.35:.5));
+    ctx.setLineDash(mem?(F[n].virtual?[6,4]:[]):[5,4]);ctx.stroke();ctx.setLineDash([]);
+    const px=x0+8*fs;rr(px,cy-9*fs,ls.pw*fs,18*fs,9*fs);ctx.fillStyle=nd.hub?c:tint(wc,.84);ctx.fill();
+    ctx.fillStyle=nd.hub?'#fff':wc;ctx.font=`700 ${ls.pf*fs}px ${FONT}`;ctx.textAlign='center';ctx.fillText(nd.w,px+ls.pw*fs/2,cy+1);
+    ctx.textAlign='left';ctx.fillStyle=F[n].virtual?'#7A8688':'#1F2A2C';ctx.font=`700 ${ls.nf*fs}px ${FONT}`;ctx.fillText(n,px+(ls.pw+6)*fs,cy+1);
+    if(C3.pulse&&C3.pulse.n===n){const uu=(now-C3.pulse.t0)/1200;if(uu<2){const q=uu%1;ctx.globalAlpha=1-q;ctx.strokeStyle='#2F6FB0';ctx.lineWidth=5;rr(x0-q*30,y0-q*30,u.lw+q*60,u.lh+q*60,14);ctx.stroke();
+      ctx.beginPath();ctx.arc(u.x,u.y,u.r+6+q*26,0,7);ctx.stroke()}else C3.pulse=null}
+    if(u.la>.5)HIT.push({n,x:x0,y:y0,w:u.lw,h:u.lh})});
+  ctx.textBaseline='alphabetic';ctx.globalAlpha=1;ctx.shadowColor='transparent';
+  // 選択・ホバー中の処方は適応も添える
+  [...new Set([current,C3.hover])].forEach(n=>{const u=n&&st[n];if(!u||u.lx==null||u.la<.5)return;const nd=ND[n];const fz=Math.max(11,12*cf);ctx.font=`${nd.eq?700:400} ${fz}px ${FONT}`;
+    const tw2=ctx.measureText(nd.sub).width+16,th=fz+12;let bx=Math.max(4,Math.min(W3-tw2-4,u.lx-tw2/2)),by=u.ly+u.lh/2+4;if(by+th>H3-4)by=u.ly-u.lh/2-th-4;
+    rr(bx,by,tw2,th,7);ctx.fillStyle='#fffffff2';ctx.fill();ctx.strokeStyle='#C9D0CC';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle=nd.eq?'#B8661B':'#3D484B';ctx.textAlign='left';ctx.fillText(nd.sub,bx+8,by+th/2+fz*.35)});
+  if(C3.hover&&st[C3.hover]&&st[C3.hover].la<.5){const u=st[C3.hover];ctx.font=`700 16px ${FONT}`;const t=C3.hover;const w=ctx.measureText(t).width+16;
+    rr(u.x+10,u.y-30,w,26,8);ctx.fillStyle='#fffffff0';ctx.fill();ctx.strokeStyle='#C9D0CC';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#1F2A2C';ctx.textAlign='left';ctx.fillText(t,u.x+18,u.y-12)}
+  // 軸のしるし（左下の小さな方位表示）
+  {const ox=26,oy=H3-34,Lg=30;ctx.font=`700 11px ${FONT}`;ctx.textAlign='center';ctx.lineWidth=1.6;ctx.strokeStyle='rgba(106,118,114,.8)';ctx.fillStyle='#6A7672';
+    [[[1,0,0],'実'],[[0,1,0],'熱'],[[0,0,1],'表']].forEach(([a,t])=>{const vx=a[0]*B.r[0]+a[1]*B.r[1]+a[2]*B.r[2],vy=-(a[0]*B.u[0]+a[1]*B.u[1]+a[2]*B.u[2]);
+      ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox+vx*Lg,oy+vy*Lg);ctx.stroke();ctx.fillText(t,ox+vx*(Lg+9),oy+vy*(Lg+9)+4)})}
+}
+function loop3(now){if(!C3.on){C3.loop=false;return}
+  if(C3.tw){const T=C3.tw;const u=T.ms?Math.min(1,(now-T.t0)/T.ms):1;const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    C3.theta=T.fr.theta+(T.to.theta-T.fr.theta)*e;C3.phi=T.fr.phi+(T.to.phi-T.fr.phi)*e;C3.r=Math.exp(Math.log(T.fr.r)+(Math.log(T.to.r)-Math.log(T.fr.r))*e);
+    C3.t=T.fr.t.map((v,i)=>v+(T.to.t[i]-v)*e);C3.dirty=true;if(u>=1){C3.tw=null;C3.settle=30;T.res(true)}}
+  if(C3.settle>0){C3.settle--;C3.dirty=true}if(C3.pulse)C3.dirty=true;if(now<C3.transUntil)C3.dirty=true;
+  if(C3.dirty){C3.dirty=false;draw3(now)}
+  requestAnimationFrame(loop3)}
+function start3D(){if(!C3.init){C3.init=true;layout3D();size3();bind3();let rt=null;new ResizeObserver(()=>{if(C3.on){size3();C3.settle=20;clearTimeout(rt);rt=setTimeout(()=>{if(C3.on)focus3D(W.focus)},250)}}).observe(wrap);
+    const v=bestView(W.focus);Object.assign(C3,{theta:v.theta,phi:v.phi,r:v.r,t:v.t})}
+  C3.st={};C3.ea=[];C3.lsi=0;
+  C3.on=true;size3();C3.settle=30;if(!C3.loop){C3.loop=true;requestAnimationFrame(loop3)}}
+function pick3(x,y){for(let i=HIT.length-1;i>=0;i--){const h=HIT[i];if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)return h.n}return null}
+function bind3(){const Pm=new Map();let st=null,pin=null,dragged=false;cv.style.touchAction='none';
+  const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.addEventListener('pointerdown',e=>{Pm.set(e.pointerId,xy(e));dragged=false;cv.setPointerCapture(e.pointerId);
+    if(Pm.size===1)st={p:xy(e),th:C3.theta,ph:C3.phi,t:C3.t.slice(),pan:!!C3.grab||e.button===2||e.shiftKey,pan0:(C3.pan||[0,0]).slice()};
+    if(Pm.size===2){const a=[...Pm.values()];pin={d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),r:C3.r}}});
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('pointermove',e=>{const p=xy(e);
+    if(!Pm.has(e.pointerId)){const n=pick3(...p);if(n!==C3.hover){if(C3.hover)hoverNode(C3.hover,false);C3.hover=n;if(n)hoverNode(n,true);cv.style.cursor=n?'pointer':(C3.grab?'move':'grab');C3.dirty=true}return}
+    Pm.set(e.pointerId,p);
+    if(Pm.size===2&&pin){const a=[...Pm.values()];C3.r=Math.max(300,Math.min(30000,pin.r*pin.d/Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])));dragged=true;C3.tw=null;C3.dirty=true;C3.settle=10;return}
+    if(!st)return;const dx=p[0]-st.p[0],dy=p[1]-st.p[1];if(Math.hypot(dx,dy)>5){dragged=true;C3.tw=null}if(!dragged)return;
+    if(st.pan){C3.pan=[st.pan0[0]+dx,st.pan0[1]+dy]}
+    else{C3.theta=st.th+dx*.006;C3.phi=Math.max(.2,Math.min(Math.PI-.2,st.ph-dy*.006))}
+    C3.dirty=true;C3.settle=8});
+  const up=e=>{const p=Pm.get(e.pointerId);Pm.delete(e.pointerId);if(Pm.size<2)pin=null;if(!Pm.size){if(!dragged&&p){const n=pick3(...p);if(n)nodeClick(n);else if(current)select(null)}st=null}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{Pm.delete(e.pointerId);st=null;pin=null});
+  cv.addEventListener('pointerleave',()=>{if(C3.hover){hoverNode(C3.hover,false);C3.hover=null;C3.dirty=true}});
+  cv.addEventListener('wheel',e=>{e.preventDefault();C3.tw=null;C3.r=Math.max(300,Math.min(30000,C3.r*Math.exp(e.deltaY*.0012)));C3.dirty=true;C3.settle=10},{passive:false})}
+
+/* ================= v17：証で絞る（八綱＋気血水） ================= */
+const FLG=[['kj','虚実',['虚','中間','実'],1],['kn','寒熱',['寒','中間','熱'],1],['hr','表裏',['表','半表半裏','裏'],1],
+  ['ki','気',['気虚','気滞','気逆'],0],['ketsu','血',['血虚','瘀血'],0],['sui','水',['水滞','津液不足'],0]];
+const OPP={'虚':'実','実':'虚','寒':'熱','熱':'寒','表':'裏','裏':'表'};
+const FL={on:false,sel:{kj:null,kn:null,hr:null,ki:new Set(),ketsu:new Set(),sui:new Set()},score:{},hit:{},neg:{},tier:{},lab:new Set(),rank:[],k:0,sug:null};
+const FL_SUG=false;// 「次はこれ」の表示（いったん止めている）
+const FLN=NAMES.filter(n=>!F[n].virtual&&SHO[n]);// 候補（保険外は出さない）
+FLREADY=true;
+/* 絞る範囲：基本処方を選んでいればそのページの関連処方、なければ全処方 */
+function flScope(){return W.focus?PS[W.focus]:null}
+const flp=$('#flpane');
+function flItems(){const a=[];FLG.forEach(([g,,,one])=>{if(one){if(FL.sel[g])a.push([g,FL.sel[g]])}else FL.sel[g].forEach(v=>a.push([g,v]))});return a}
+/* 選んだ証1つぶんの点：含む＋1／反対の値だけ−1／それ以外（中間・半表半裏・タグなし）0 */
+function flPt(n,g,v){const t=(SHO[n]&&SHO[n][g])||[];if(t.includes(v))return 1;if(OPP[v]&&t.length&&t.every(x=>x===OPP[v]))return -1;return 0}
+function flActive(){return FL.k>0}
+function scoreAll(){const it=flItems(),k=it.length,sc=flScope();FL.k=k;FL.scope=W.focus||null;FL.score={};FL.hit={};FL.neg={};FL.tier={};FL.lab=new Set();
+  NAMES.forEach(n=>{let s=0,h=0,ng=0;it.forEach(([g,v])=>{const p=flPt(n,g,v);s+=p;if(p>0)h++;if(p<0)ng++});
+    FL.score[n]=s;FL.hit[n]=h;FL.neg[n]=ng;FL.tier[n]=(F[n].virtual||!SHO[n]||(sc&&!sc.has(n)))?'far':s===k?'full':s===k-1?'near':'far'});
+  FL.rank=FLN.filter(n=>!sc||sc.has(n)).sort((a,b)=>FL.score[b]-FL.score[a]||ORDER.indexOf(F[a].sys)-ORDER.indexOf(F[b].sys)||a.localeCompare(b,'ja'));
+  FL.rank.filter(n=>FL.tier[n]==='full').slice(0,30).forEach(n=>FL.lab.add(n));
+  FL.sug=nextSuggest()}
+/* 次に押す証：上位の候補を「押すと点が上がる／上がらない」に最も均等に分けるもの */
+function nextSuggest(){if(!FL.rank.length)return null;const mx=FL.score[FL.rank[0]];let top=FL.rank.filter(n=>FL.score[n]===mx);if(top.length<5)top=FL.rank.slice(0,10);
+  let best=null;FLG.forEach(([g,,vals,one])=>{if(one&&FL.sel[g])return;vals.forEach(v=>{if(!one&&FL.sel[g].has(v))return;
+    const up=top.filter(n=>flPt(n,g,v)>0).length,dn=top.length-up;if(!up||!dn)return;const d=Math.abs(up-dn);if(!best||d<best.d)best={g,v,up,dn,d}})});
+  return best}
+function renderFilter(){const nw=$('#nw');nw.classList.toggle('flon',FL.on);if(!FL.on){flp.classList.remove('on');flp.innerHTML='';return}
+  flp.classList.add('on');
+  const it=flItems(),k=it.length,sg=FL_SUG?FL.sug:null,picked=it.map(x=>x[1]).join('・');
+  const rows=FLG.map(([g,lab,vals,one])=>`<div class="flg" role="group" aria-label="${lab}"><span class="fll">${lab}<small>${one?'1つ選ぶ':'複数可'}</small></span><div class="flbs">${vals.map(v=>{
+    const on=one?FL.sel[g]===v:FL.sel[g].has(v);const s=sg&&sg.g===g&&sg.v===v;
+    return `<button data-g="${g}" data-v="${v}" aria-pressed="${on}"${s?' class="sug" title="次はこれ"':''}>${v}${s?'<i>次はこれ</i>':''}</button>`}).join('')}</div></div>`).join('');
+  const full=k?FL.rank.filter(n=>FL.tier[n]==='full').length:0;
+  const sugT=sg?`<div class="flsug"><b>次はこれ：${sg.v}</b>　押すと上位の候補が${sg.up}件と${sg.dn}件に分かれます</div>`:(FL_SUG&&k?'<div class="flsug mute">どの証を押しても、上位の候補はこれ以上分かれません</div>':'');
+  const sco=FL.scope?`<div class="flsc" style="border-color:${sysCol(FL.scope)}"><b style="color:${sysCol(FL.scope)}">${esc(HUB[FL.scope])}関連</b>の${FL.rank.length}処方から絞ります<span class="mute">（← 戻るで全処方）</span></div>`:'<div class="flsc">全処方から絞ります<span class="mute">（基本処方を選ぶと、その関連処方の中で絞ります）</span></div>';
+  const stat=`<div class="flst">${k?`<span>選んだ証：<b>${picked}</b>　／　すべて合う処方 <b>${full}件</b></span><button class="flclr">すべて解除</button>`:'<span class="mute">証を押すと、合う処方から順に並べます。外れた処方も消さずに薄く残します。</span>'}</div>`;
+  const list=k?`<ol class="fllist" aria-label="候補の処方">${FL.rank.map(n=>`<li class="${FL.tier[n]}${n===current?' cur':''}" data-n="${esc(n)}" tabindex="0" role="button"><span class="nm">${esc(n)}</span><span class="sc">${FL.hit[n]}/${k}${FL.neg[n]?`<em title="反対の証が${FL.neg[n]}つ">反${FL.neg[n]}</em>`:''}</span><span class="sy" style="background:${sysCol(F[n].sys)}">${esc(SYS[F[n].sys][0])}</span>${SHO[n].st!=='ok'?'<span class="dr" title="証タグは下書き（未確認）">未確認</span>':''}</li>`).join('')}</ol>`:'';
+  const bd=flp.querySelector('.flbd'),sc=bd?bd.scrollTop:0;
+  flp.innerHTML=`<div class="flbd">${sco}${rows}${sugT}${stat}${list}</div>`;
+  flp.querySelector('.flbd').scrollTop=sc;flPos()}
+/* 欄の位置：「証で絞る」ボタンの真下から下へ */
+function flPos(){const b=$('#hflt'),nw=$('#nw');if(!b||!FL.on)return;const r=b.getBoundingClientRect(),q=nw.getBoundingClientRect();const top=r.bottom-q.top-2;
+  flp.style.top=top+'px';flp.style.left=(MOB()?6:r.left-q.left)+'px';flp.style.maxHeight=(MOB()?Math.min(q.height*.64,q.height-top-8):q.height-top-8)+'px'}
+window.addEventListener('resize',()=>{if(FL.on)flPos()});
+function flBadge(){const b=$('#hflt');if(!b)return;const k=flItems().length,m=k&&FL.rank?FL.rank.filter(n=>FL.tier[n]==='full').length:0;b.classList.toggle('has',k>0);b.classList.toggle('zero',k>0&&m===0);b.dataset.k=m;b.title=k?`証${k}つに合う処方：${m}件`:'証で絞る';b.setAttribute('aria-pressed',FL.on)}
+function applyFilterView(){if(typeof C3!=='undefined'){C3.dirty=true;C3.settle=Math.max(C3.settle,20);C3.transUntil=performance.now()+600}
+  if(!W.init)return;const a=flActive();svg.classList.toggle('filter',a);
+  NAMES.forEach(n=>{const g=ND[n].g;if(!g)return;const t=a?FL.tier[n]:null;g.classList.toggle('fl-full',t==='full');g.classList.toggle('fl-near',t==='near');g.classList.toggle('fl-far',t==='far')});
+  // 重なったときに「濃い」処方が手前に来るよう描く順を変える（解除で元の順に戻す）
+  const ord=a?['far','near','full'].flatMap(t=>NAMES.filter(n=>FL.tier[n]===t)):NAMES;ord.forEach(n=>{if(ND[n].g)gN.appendChild(ND[n].g)})}
+function flUpdate(){scoreAll();renderFilter();flBadge();applyFilterView()}
+function flOpen(on){FL.on=on;const b=$('#hflt');if(b)b.setAttribute('aria-pressed',on);flUpdate()}
+function flToggle(g,v){const one=FLG.find(x=>x[0]===g)[3];if(one)FL.sel[g]=FL.sel[g]===v?null:v;else if(FL.sel[g].has(v))FL.sel[g].delete(v);else FL.sel[g].add(v);flUpdate()}
+flp.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(b){flToggle(b.dataset.g,b.dataset.v);return}
+  if(e.target.closest('.flclr')){FLG.forEach(([g,,,one])=>{if(one)FL.sel[g]=null;else FL.sel[g].clear()});flUpdate();return}
+  const li=e.target.closest('li[data-n]');if(li){if(MOB()){FL.on=false;flBadge()}select(li.dataset.n,true);renderFilter()}});
+flp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const li=e.target.closest('li[data-n]');if(li){select(li.dataset.n,true);renderFilter()}});
+
+window.__v6={C3,NB,bestView,panelBox,fitK,W,ND,EL,PS,ORDER,REL,focusPanel,select,goBack,step,go2D,FL,SHO,scoreAll,nextSuggest,flOpen,flToggle,flItems};
+drawOv();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>

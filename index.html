@@ -358,6 +358,21 @@ main{flex:1;min-height:0;display:flex;position:relative}
   .hubbar #hflt,.hubbar #hflt[aria-pressed=true]{position:sticky;left:0;z-index:20;padding:5px 10px}
   .hubbar .flsep{width:1px;margin:0 2px}
 }
+/* 縦向きの案内 */
+#rothint{display:none;position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:60;background:#2F3B3D;color:#fff;font-size:14px;padding:8px 6px 8px 14px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2);align-items:center;gap:4px}
+#rothint.on{display:flex}
+#rothint button{border:0;background:transparent;color:#fff;font-size:18px;width:32px;height:28px;padding:0}
+@media (max-width:820px) and (orientation:portrait){.ovnote{font-size:12px;left:8px;right:78px;bottom:10px;padding:4px 8px}}
+/* スマホの横向き：高さが足りないので見出しを1行にまとめ、凡例も小さくする */
+@media (orientation:landscape) and (max-height:500px){
+  header{flex-wrap:nowrap;padding:4px 10px;gap:8px}
+  h1{display:none}
+  .tabs{padding:2px}.tabs button{padding:4px 12px;font-size:15px}
+  .search{margin-left:auto;width:auto}.search input{width:200px;font-size:16px;padding:4px 8px}
+  .ovnote{font-size:12px;left:8px;bottom:6px;padding:3px 8px}
+  .ctrl{right:8px;bottom:6px}.ctrl button{height:34px;min-width:40px}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:820px){.hubbar{padding:5px 10px}#panel{max-height:70%}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -376,6 +391,7 @@ main{flex:1;min-height:0;display:flex;position:relative}
   </div>
   <div class="search"><input id="q" list="names" placeholder="処方名で探す（例：温清飲）" aria-label="処方名で探す"><datalist id="names"></datalist></div>
 </header>
+<div id="rothint" role="status">横向きにすると図が大きく見えます<button type="button" aria-label="案内を閉じる">×</button></div>
 <main>
   <section class="view on" id="ov">
     <div id="ovwrap"><svg id="ovsvg" role="img" aria-label="18の基本処方と、そのあいだを結ぶ合方・加減"></svg>
@@ -471,10 +487,13 @@ $('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.targe
 $('#q').addEventListener('change',e=>{const v=e.target.value.trim();if(F[v])select(v,true)});
 
 /* ================= 全体図 ================= */
-const ov=$('#ovsvg');let ovDrawn=false;
-function drawOv(){if(ovDrawn)return;ovDrawn=true;
-  const P=D.hubpos;const xs=Object.values(P).map(p=>p[0]),ys=Object.values(P).map(p=>p[1]);
-  const pad=150;ov.setAttribute('viewBox',`${Math.min(...xs)-pad-60} ${Math.min(...ys)-pad+40} ${Math.max(...xs)-Math.min(...xs)+2*pad+120} ${Math.max(...ys)-Math.min(...ys)+2*pad}`);
+const ov=$('#ovsvg');let ovMode='';
+// スマホの縦向きでは横長の図が小さくなるので、縦横を入れ替えた配置で描く（札が重ならない倍率は計算で確かめた）
+const PORT=matchMedia('(max-width:820px) and (orientation:portrait)');
+PORT.addEventListener&&PORT.addEventListener('change',()=>{if(ovMode)drawOv()});
+function drawOv(){const m=PORT.matches?'p':'l';if(ovMode===m)return;ovMode=m;ov.replaceChildren();
+  const P=m==='p'?Object.fromEntries(Object.entries(D.hubpos).map(([k,[x,y]])=>[k,[y*1.05,x*1.1]])):D.hubpos;const xs=Object.values(P).map(p=>p[0]),ys=Object.values(P).map(p=>p[1]);
+  const pad=150;ov.setAttribute('preserveAspectRatio',m==='p'?'xMidYMin meet':'xMidYMid meet');ov.setAttribute('viewBox',m==='p'?`${Math.min(...xs)-150} ${Math.min(...ys)-90} ${Math.max(...xs)-Math.min(...xs)+300} ${Math.max(...ys)-Math.min(...ys)+330}`:`${Math.min(...xs)-pad-60} ${Math.min(...ys)-pad+40} ${Math.max(...xs)-Math.min(...xs)+2*pad+120} ${Math.max(...ys)-Math.min(...ys)+2*pad}`);
   const gL=el('g',{},ov),gB=el('g',{},ov),gN=el('g',{},ov);
   D.rellinks.forEach(o=>{const [x1,y1]=P[o.a],[x2,y2]=P[o.b];const p=el('path',{d:`M${x1},${y1}L${x2},${y2}`,class:'lk',stroke:'#AEB8B6','stroke-width':3.5,'stroke-dasharray':'2 10'},gL);const t=el('title',{},p);t.textContent=o.items.map(i=>i[0]+'–'+i[1]+'：'+i[2]).join('\n')});
   const LK=[];const OCC=SKEYS.map(s=>{const [x,y]=P[s];const h=HUB[s];const W=Math.max(tw(h,34,1),tw(HUBW[h],17,1)+tw(D.counts[s]+'処方',17)+40)+44;return [x-W/2-4,y-52,x+W/2+4,y+52]});
@@ -744,7 +763,7 @@ function mkMap(vals,lo,hi){const v=vals.slice().sort((a,b)=>a-b);const n=v.lengt
     return v[b]-v[a]<1e-9?T[a]:T[a]+(T[b]-T[a])*(x-v[a])/(v[b]-v[a])}}
 const OVS=.3;
 function target2D(s){
-  if(!s){const nds=NAMES.map(n=>ND[n]);const sx=MOB()?14:36,top=topPad()+8,bot=64;const k=MOB()?.5:Math.min(.85,Math.max(.55,W.vw/1900));
+  if(!s){const nds=NAMES.map(n=>ND[n]);const sx=MOB()?14:36,top=topPad()+8,bot=64;const k=(MOB()?.5:Math.min(.85,Math.max(.55,W.vw/1900)))*Math.min(1,Math.max(.8,W.vh/560));/* 横向きのスマホなど高さが低いときは小さめにして重なりを防ぐ */
     const cxm=nds.reduce((t,d)=>t+d.bx,0)/nds.length,cym=nds.reduce((t,d)=>t+d.by,0)/nds.length;
     const wx=px=>cxm+(px-W.vw/2)/k,wy=py=>cym+(py-W.vh/2)/k;const rx0=wx(sx),rx1=wx(W.vw-sx),ry0=wy(top),ry1=wy(W.vh-bot);
     const mx=mkMap(nds.map(d=>d.bx),rx0+70,rx1-70),my=mkMap(nds.map(d=>d.by),ry0+30,ry1-30);
@@ -1165,6 +1184,10 @@ flp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const li=e.target.c
 
 window.__v6={C3,NB,bestView,panelBox,fitK,W,ND,EL,PS,ORDER,REL,focusPanel,select,goBack,step,go2D,FL,SHO,scoreAll,nextSuggest,flOpen,flToggle,flItems};
 drawOv();
+{const h=$('#rothint');let off=false;try{off=localStorage.getItem('k148rot')==='1'}catch(e){}
+  if(!off&&PORT.matches){h.classList.add('on');setTimeout(()=>h.classList.remove('on'),7000)}
+  h.querySelector('button').onclick=()=>{h.classList.remove('on');try{localStorage.setItem('k148rot','1')}catch(e){}};
+  PORT.addEventListener&&PORT.addEventListener('change',()=>h.classList.remove('on'))}
 }
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>

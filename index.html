@@ -871,7 +871,7 @@ function bindWorld(){const P=new Map();let st=null,pin=null;W.dragged=false;
 function FLBTN(){return '<button id="hflt" aria-pressed="'+FL.on+'" aria-controls="flpane" title="八綱と気血水で処方を絞る"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13l-5 6v5l-3 1.5v-6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>証で絞る<span class="chev" aria-hidden="true">▼</span></button>'}
 /* 基本処方ボタン（つながり順） */
 function hubBar(){const box=$('#hubbar');
-  box.innerHTML=FLBTN()+'<span class="flsep"></span><button id="hback" class="back" title="全体表示へ戻る（Esc）">← 戻る</button><span class="lab">基本処方</span>'+ORDER.map(s=>`<button data-s="${s}" style="border-color:${sysCol(s)};color:${sysCol(s)}" aria-pressed="false">${esc(HUB[s])}</button>`).join('')+
+  box.innerHTML=FLBTN()+'<span class="flsep"></span><button id="hback" class="back" title="全体表示へ戻る（Esc）">全体に戻る</button><span class="lab">基本処方</span>'+ORDER.map(s=>`<button data-s="${s}" style="border-color:${sysCol(s)};color:${sysCol(s)}" aria-pressed="false">${esc(HUB[s])}</button>`).join('')+
   '<span class="tools"><button id="hrel" aria-pressed="false">共通生薬の線</button></span>';
   box.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>focusPanel(b.dataset.s));
   $('#hback').onclick=goBack;$('#hflt').onclick=()=>flOpen(!FL.on);
@@ -1154,7 +1154,7 @@ function renderFilter(){const nw=$('#nw');nw.classList.toggle('flon',FL.on);if(!
     return `<button data-g="${g}" data-v="${v}" aria-pressed="${on}"${s?' class="sug" title="次はこれ"':''}>${v}${s?'<i>次はこれ</i>':''}</button>`}).join('')}${g==='zf'?'<span class="flnote">胃＝胃腸全体、腎＝泌尿も含む</span>':''}</div></div>`).join('');
   const full=k?FL.rank.filter(n=>FL.tier[n]==='full').length:0;
   const sugT=sg?`<div class="flsug"><b>次はこれ：${sg.v}</b>　押すと上位の候補が${sg.up}件と${sg.dn}件に分かれます</div>`:(FL_SUG&&k?'<div class="flsug mute">どの証を押しても、上位の候補はこれ以上分かれません</div>':'');
-  const sco=FL.scope?`<div class="flsc" style="border-color:${sysCol(FL.scope)}"><b style="color:${sysCol(FL.scope)}">${esc(HUB[FL.scope])}関連</b>の${FL.rank.length}処方から絞ります<span class="mute">（← 戻るで全処方）</span></div>`:'<div class="flsc">全処方から絞ります<span class="mute">（基本処方を選ぶと、その関連処方の中で絞ります）</span></div>';
+  const sco=FL.scope?`<div class="flsc" style="border-color:${sysCol(FL.scope)}"><b style="color:${sysCol(FL.scope)}">${esc(HUB[FL.scope])}関連</b>の${FL.rank.length}処方から絞ります<span class="mute">（「全体に戻る」で全処方）</span></div>`:'<div class="flsc">全処方から絞ります<span class="mute">（基本処方を選ぶと、その関連処方の中で絞ります）</span></div>';
   const stat=`<div class="flst">${k?`<span>選んだ証：<b>${picked}</b>　／　すべて合う処方 <b>${full}件</b></span><button class="flclr">すべて解除</button>`:'<span class="mute">証を押すと、合う処方から順に並べます。外れた処方も消さずに薄く残します。</span>'}</div>`;
   const list=k?`<ol class="fllist" aria-label="候補の処方">${FL.rank.map(n=>`<li class="${FL.tier[n]}${n===current?' cur':''}" data-n="${esc(n)}" tabindex="0" role="button"><span class="nm">${esc(n)}</span><span class="sc">${FL.hit[n]}/${k}${FL.neg[n]?`<em title="反対の証が${FL.neg[n]}つ">反${FL.neg[n]}</em>`:''}</span><span class="sy" style="background:${sysCol(F[n].sys)}">${esc(SYS[F[n].sys][0])}</span>${SHO[n].st!=='ok'?'<span class="dr" title="証タグは下書き（未確認）">未確認</span>':''}</li>`).join('')}</ol>`:'';
   const bd=flp.querySelector('.flbd'),sc=bd?bd.scrollTop:0;

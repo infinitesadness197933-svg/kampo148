@@ -1,5 +1,5 @@
-const V='kampo148-ac92d505c4';
-const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
+const V='kampo148-86eb5bd2fd';
+const FILES=['./','index.html','yogo_map.html','manifest.webmanifest','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // つながるときは新しい版を取りに行き、つながらないときは保存した版を出す

@@ -57,6 +57,9 @@ aside h3{font-size:15px;margin:14px 0 4px;color:#2F4F5A;border-bottom:1px solid 
 .fx{display:inline-block;border-radius:6px;padding:0 7px;margin:2px 4px 0 0;font-size:13px;border:1px solid #9DB4BC;background:#E4ECEF;font-weight:700}
 .fx.no{background:#fff;border-style:dashed;color:var(--sub);font-weight:400}
 .mute{color:var(--sub);font-size:13px}
+button.fx{font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+button.fx:hover{background:#CFE0E6}
+.emb h1{font-size:17px}.emb .foot{display:none}
 .foot{padding:0 20px 24px;color:var(--sub);font-size:12px}
 @media (max-width:900px){
   main{grid-template-columns:1fr;padding:8px 10px 16px}
@@ -90,6 +93,8 @@ const PXS=[["気滞に対する行気法",264,[["香蘇散","香蘇散"],["半�
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
+/* アプリの「関係図」タブの中で開いたとき（?emb=1）：148処方を押すとアプリのつながりの図へ移る */
+const EMB=/[?&]emb=1/.test(location.search)&&window.parent!==window;if(EMB)document.body.classList.add('emb');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GLM={};GL.forEach(o=>{GLM[o.t]=o;(o.a||[]).forEach(a=>{if(!GLM[a])GLM[a]=o})});
 
@@ -182,8 +187,8 @@ function show(name,scroll){const n=NI[name];if(!n)return;
   <h3>証</h3>${card(n.s)}
   <h3>対応する治法</h3>${card(n.h,true)}
   ${rel.length?`<h3>つながり</h3><ul class="rel">${rel.map(relLi).join('')}</ul>`:''}
-  <h3>処方学の治法と代表方剤（PDF）</h3>${S.length?S.map(s=>`<div class="sec"><b>${esc(s[0])}<span class="pg">p.${s[1]}</span></b>${s[2].map(([nm,m])=>m?`<span class="fx" title="148処方にある処方${m!==nm?'（'+esc(m)+'）':''}">${esc(nm)}</span>`:`<span class="fx no" title="148処方にない処方">${esc(nm)}</span>`).join('')||'<span class="mute">代表方剤の記載なし</span>'}</div>`).join(''):'<p class="mute">PDF の治法の見出しに、この用語はありません。</p>'}
-  <p class="mute" style="margin-top:8px">濃い色の処方＝アプリの148処方にあるもの。点線＝148処方にないもの。</p>`;
+  <h3>処方学の治法と代表方剤（PDF）</h3>${S.length?S.map(s=>`<div class="sec"><b>${esc(s[0])}<span class="pg">p.${s[1]}</span></b>${s[2].map(([nm,m])=>m?(EMB?`<button type="button" class="fx" data-fx="${esc(m)}" title="押すと「つながり」の図で開きます${m!==nm?'（'+esc(m)+'）':''}">${esc(nm)}</button>`:`<span class="fx" title="148処方にある処方${m!==nm?'（'+esc(m)+'）':''}">${esc(nm)}</span>`):`<span class="fx no" title="148処方にない処方">${esc(nm)}</span>`).join('')||'<span class="mute">代表方剤の記載なし</span>'}</div>`).join(''):'<p class="mute">PDF の治法の見出しに、この用語はありません。</p>'}
+  <p class="mute" style="margin-top:8px">濃い色の処方＝アプリの148処方にあるもの${EMB?'（押すと「つながり」の図で開きます）':''}。点線＝148処方にないもの。</p>`;
   if(scroll&&matchMedia('(max-width:900px)').matches)$('#pane').scrollIntoView({behavior:'smooth',block:'start'});
   try{history.replaceState(null,'','#'+encodeURIComponent(name))}catch(e){}}
 function clear(){svg.classList.remove('sel');svg.querySelectorAll('.on,.nb').forEach(g=>g.classList.remove('on','nb'));svg.querySelectorAll('.eg path').forEach(p=>{if(!p.parentNode.classList.contains('dash'))p.setAttribute('marker-end','url(#ar)')});
@@ -193,7 +198,9 @@ function clear(){svg.classList.remove('sel');svg.querySelectorAll('.on,.nb').for
   try{history.replaceState(null,'',location.pathname)}catch(e){}}
 svg.addEventListener('click',ev=>{const g=ev.target.closest('.nd');if(g)show(g.dataset.n,true)});
 svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.nd');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();show(g.dataset.n,true)}});
-$('#pane').addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(!b)return;show(b.dataset.go);
+function goBox(name){show(name);const g=svg.querySelector(`.nd[data-n="${CSS.escape(name)}"]`);if(g){g.focus({preventScroll:true});const r=g.getBoundingClientRect(),w=$('#mapw').getBoundingClientRect();if(r.left<w.left||r.right>w.right)$('#mapw').scrollBy({left:r.left-w.left-w.width/2,behavior:'smooth'})}}
+if(EMB)window.addEventListener('message',e=>{const d=e.data;if(d&&typeof d.ym==='string'&&NI[d.ym])goBox(d.ym)});
+$('#pane').addEventListener('click',ev=>{const f=ev.target.closest('[data-fx]');if(f&&EMB){window.parent.postMessage({fx:f.dataset.fx},'*');return}const b=ev.target.closest('[data-go]');if(!b)return;show(b.dataset.go);
   const g=svg.querySelector(`.nd[data-n="${CSS.escape(b.dataset.go)}"]`);if(g){g.focus({preventScroll:true});const r=g.getBoundingClientRect(),w=$('#mapw').getBoundingClientRect();if(r.left<w.left||r.right>w.right)$('#mapw').scrollBy({left:r.left-w.left-w.width/2,behavior:'smooth'})}});
 $('#clr').onclick=clear;
 $('#fit').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);$('#mapw').classList.toggle('fitoff',!on)};

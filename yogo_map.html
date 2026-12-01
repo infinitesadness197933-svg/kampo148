@@ -68,6 +68,20 @@ button.fx:hover{background:#CFE0E6}
 .cl{display:none}
 .cl path{fill:none;stroke:#5A6470;stroke-width:2.2;stroke-dasharray:5 4}
 svg.sel .cl.on{display:inline}
+.gf{display:none}
+.gf path{fill:none;stroke:#4E7A8C;stroke-width:2.2}
+.gf text{font-size:12px;font-weight:700;fill:#2E5666;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+svg.gk .gf{display:inline}
+svg.gk.sel .gf:not(.on){opacity:.15}
+.gf.on path{stroke-width:3.2}
+.gf text{display:none}
+.gf.on text{display:inline}
+.gkl{list-style:none;padding:0;margin:0;font-size:14px}
+.gkl li{border-left:4px solid #4E7A8C;background:#F1F5F6;border-radius:0 6px 6px 0;padding:3px 8px;margin:4px 0}
+.gkl .st{font-size:12px;color:var(--sub)}
+.gkl .fxs{font-size:12px;color:#2E5666}
+.gkl button{border:1px solid #9DB4BC;background:#fff;border-radius:6px;padding:0 6px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
+.gkl button:hover{background:#E4ECEF}
 .foot{padding:0 20px 24px;color:var(--sub);font-size:12px}
 @media (max-width:900px){
   main{grid-template-columns:1fr;padding:8px 10px 16px}
@@ -83,12 +97,13 @@ svg.sel .cl.on{display:inline}
   <div class="legend">
     <span><svg width="44" height="10"><path d="M2 5H38" stroke="#7F8C8E" stroke-width="1.8" marker-end="url(#ar)"/></svg>移り変わる・生じる</span>
     <span><svg width="44" height="10"><path d="M2 5H40" stroke="#7F8C8E" stroke-width="1.8" stroke-dasharray="6 5"/></svg>ほぼ同じもの</span>
+    <span id="lgk" hidden><svg width="44" height="10"><path d="M2 5H38" stroke="#4E7A8C" stroke-width="2.2" marker-end="url(#arg)"/></svg>外感病が進んで行き着く証</span>
     <span>図に線のない遠いつながりは、箱を押すと「つながり」に出ます</span>
   </div>
 </header>
 <main id="mn">
   <div class="mapw" id="mapw">
-    <div class="tools"><button id="fit" aria-pressed="true">幅に合わせる</button><button id="clr">選択を外す</button><button id="pnb" aria-controls="side" aria-expanded="true">説明欄をしまう</button></div>
+    <div class="tools"><button id="fit" aria-pressed="true">幅に合わせる</button><button id="clr">選択を外す</button><button id="gkb" aria-pressed="false" title="外感病（かぜなど）が進んで、どの証に行き着くかを線で重ねます">外感病の流れ</button><button id="pnb" aria-controls="side" aria-expanded="true">説明欄をしまう</button></div>
     <svg id="map" role="img" aria-label="証と治法の関係図"></svg>
   </div>
   <aside id="side"><button type="button" class="pcx" id="pcx" aria-controls="side" title="説明欄をしまう">しまう ›</button><div id="pane" aria-live="polite"></div></aside>
@@ -143,6 +158,34 @@ const CZ=[
   ['暴飲・暴食','消化不良','食べすぎ・飲みすぎで胃腸（脾胃）が弱り、食べ物や余分な水がとどまる。もたれ・すっぱいげっぷ・軟便','消化不良・胃もたれ',['食滞','水湿','痰湿']]
 ].map(([s,w,d,wd,to],c)=>({s,w,d,wd,to,c,r:0}));
 const CI={};CZ.forEach(z=>CI[z.s]=z);
+/* ---- 外感病（アプリの外感病タブ＝data/gaikan.json）との対応：[入口の箱, 病（流派）, 病期, 外感病の証, 方剤, 行き着く証（図の箱）, 線の文字] 下書き
+   行き着く証が空のものは、入口の箱の説明にだけ出す（線は引かない） ---- */
+const GKC='#4E7A8C';
+const GK=[
+  ['風寒','傷寒','太陽病','太陽中風証','桂枝湯',[],''],
+  ['風寒','傷寒','太陽病','太陽傷寒証','麻黄湯・葛根湯',[],''],
+  ['風寒','傷寒','太陽病','小青竜湯証','小青竜湯',['飲'],'外寒内飲（小青竜湯）'],
+  ['風寒','傷寒','太陽病','太陽蓄水証','五苓散',['水湿'],'太陽蓄水（五苓散）'],
+  ['風寒','傷寒','太陽病','太陽蓄血証','桃核承気湯',['瘀血'],'太陽蓄血（桃核承気湯）'],
+  ['風寒','傷寒','少陽病','少陽病','小柴胡湯',[],''],
+  ['風寒','傷寒','陽明病','陽明腑証','大承気湯',['熱結'],'陽明腑証（大承気湯）'],
+  ['風寒','傷寒','太陰病','太陰病','理中湯',['寒湿'],'太陰病（理中湯）'],
+  ['風寒','傷寒','少陰病','少陰寒化証','四逆湯・真武湯',['陽虚'],'少陰寒化（四逆湯）'],
+  ['風寒','傷寒','少陰病','少陰熱化証','黄連阿膠湯',['陰虚'],'少陰熱化（黄連阿膠湯）'],
+  ['風熱','温病','衛分','衛分証','銀翹散',[],''],
+  ['風熱','温病','上焦','邪襲肺衛（肺）','銀翹散・桑菊飲',[],''],
+  ['風熱','温病','中焦','陽明腑実（大腸）','大承気湯',['熱結'],'陽明腑実'],
+  ['風熱','温病','中焦','湿熱困脾（脾胃）','三仁湯・王氏連朴飲',['湿熱'],'湿熱困脾（三仁湯）'],
+  ['風熱','温病','営分・血分','血分証','清営湯・犀角地黄湯',['血熱'],'営分・血分（犀角地黄湯）'],
+  ['風熱','温病','下焦','腎陰耗損（腎）','加減復脈湯',['陰虚'],'腎陰耗損（加減復脈湯）'],
+  ['風熱','温病','下焦','虚風内動（肝）','大定風珠',['内風'],'虚風内動（大定風珠）'],
+  ['燥熱','温病','上焦','邪熱壅肺（肺）','麻杏甘石湯',[],''],
+  ['暑邪','暑病','中暑','陽暑','白虎加人参湯',[],''],
+  ['暑邪','暑病','中暑','陰暑','香薷飲',[],''],
+  ['暑邪','暑病','暑温','暑傷気津','王氏清暑益気湯',['気虚','津液不足'],'暑傷気津（清暑益気湯）'],
+  ['暑邪','暑病','暑温','暑湿困阻','六一散',['湿熱'],'暑湿困阻（六一散）'],
+  ['暑邪','暑病','暑温','暑入心営','清営湯',['血熱'],'暑入心営（清営湯）']
+].map(([a,ln,st,sho,fx,to,t])=>({a,ln,st,sho,fx,to,t}));
 N.forEach(n=>n.r+=1);
 /* 関係：[元, 先, 説明, 種類]。種類 d＝点線（ほぼ同じ）、far＝図に線を引かない遠いつながり */
 const E=[
@@ -168,7 +211,8 @@ const VW=X0*2+(cols-1)*CW+W,VH=Y0+(rows-1)*RH+H+24;
 const svg=$('#map');svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
 const clip=(n,tx,ty)=>{const cx=px(n)+W/2,cy=py(n)+H/2,dx=tx-cx,dy=ty-cy;const s=Math.min(Math.abs((W/2+3)/(dx||1e-9)),Math.abs((H/2+3)/(dy||1e-9)));return [cx+dx*s,cy+dy*s]};
 let h=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7F8C8E"/></marker>
-<marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#D9822B"/></marker></defs>`;
+<marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#D9822B"/></marker>
+<marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${GKC}"/></marker></defs>`;
 /* グループの枠 */
 Object.entries(GR).forEach(([g,G])=>{const L=N.filter(n=>n.g===g);if(!L.length)return;
   const x1=Math.min(...L.map(px))-12,y1=Math.min(...L.map(py))-32,x2=Math.max(...L.map(px))+W+12,y2=Math.max(...L.map(py))+H+12;
@@ -191,6 +235,12 @@ CZ.forEach(z=>{const x=px(z),y=py(z);
   <rect x="${x}" y="${y}" width="6" height="${H}" rx="3" fill="${CZC}"/>
   <text class="s" x="${x+W/2+3}" y="${y+25}" text-anchor="middle">${esc(z.s)}</text><line x1="${x+12}" x2="${x+W-8}" y1="${y+35}" y2="${y+35}"/>
   <text class="h" x="${x+W/2+3}" y="${y+52}" text-anchor="middle">${esc(z.w)}</text></g>`})}
+/* 外感病の流れ（「外感病の流れ」ボタンを押したときだけ出す）：入口の箱 → 病が進んで行き着く証 */
+{const SRC=['風寒','風熱','燥熱','暑邪'],bz=(a,b,c,d,t)=>(1-t)**3*a+3*(1-t)**2*t*b+3*(1-t)*t*t*c+t**3*d;
+  GK.forEach((g,gi)=>g.to.forEach(t=>{const A=NI[g.a],B=NI[t];if(!A||!B)return;
+    const sx=px(A)+W/2,sy=py(A)+H,tx=px(B)+W/2+(SRC.indexOf(g.a)-1)*22,ty=py(B)-3,k=Math.max(60,(ty-sy)*.45);
+    const c=[sx,sy,sx,sy+k,tx,ty-k,tx,ty],lt=.7,lx=bz(c[0],c[2],c[4],c[6],lt),ly=bz(c[1],c[3],c[5],c[7],lt);
+    h+=`<g class="gf" data-a="${esc(g.a)}" data-t="${esc(t)}" data-g="${gi}"><path d="M${sx} ${sy}C${sx} ${sy+k},${tx} ${ty-k},${tx} ${ty}" marker-end="url(#arg)"/><text x="${lx}" y="${ly+4}" text-anchor="middle">${esc(g.t)}</text></g>`}))}
 /* 箱 */
 N.forEach(n=>{const G=GR[n.g],x=px(n),y=py(n);
   h+=`<g class="nd" data-n="${esc(n.s)}" tabindex="0" role="button" aria-label="${esc(n.s)}（治法：${esc(n.h)}）"><rect class="b" x="${x}" y="${y}" width="${W}" height="${H}" rx="9" stroke="${G.col}"/>
@@ -205,11 +255,24 @@ function secsFor(n){const K=[...keys(n.s),...keys(n.h)].filter(k=>k.length>1||k=
   return PXS.filter(s=>K.some(k=>s[0].includes(k)))}
 function card(t,isHo){const o=GLM[t];if(!o)return `<p class="mute">${esc(t)}：説明はまだありません</p>`;
   return `<div>${isHo?'<span class="tag" style="background:var(--ho)">治法</span>':''}<b style="font-size:${isHo?17:15}px">${esc(o.t)}</b>${o.a&&o.a.length?` <span class="al">（${o.a.map(esc).join('・')}）</span>`:''}</div><div>${esc(o.d)}</div>${o.k?`<div class="k"><i>違い</i>${esc(o.k)}</div>`:''}`}
+const GKON=()=>svg.classList.contains('gk');
+const gkBtn=sho=>EMB?`<button type="button" data-gk="${esc(sho)}" title="押すとアプリの外感病タブで開きます">${esc(sho)}</button>`:`<b>${esc(sho)}</b>`;
+function gkLi(g,from){const to=g.to.map(t=>`<button type="button" data-go="${esc(t)}" style="font-size:12px">${esc(t)}</button>`).join(' ');
+  return `<li><span class="st">${from?esc(g.a)+'（'+esc(g.ln)+'）が進んで・':esc(g.ln)+'・'}${esc(g.st)}</span><br>${gkBtn(g.sho)}${!from&&to?` <span class="st">→ 図の</span>${to}`:''}<div class="fxs">${esc(g.fx)}</div></li>`}
+const gkOnBtn=()=>GKON()?'':`<p style="margin:6px 0 0"><button type="button" class="go" data-gkon="1">外感病の流れを図に重ねる</button></p>`;
+const gkNote=`<p class="mute" style="margin:4px 0 0">外感病タブの内容と対応させた目安です（下書き）${EMB?'。証の名前を押すと外感病タブで開きます':''}。</p>`;
+function gkSec(name){const In=GK.filter(g=>g.a===name),To=GK.filter(g=>g.to.includes(name));let o='';
+  if(In.length)o+=`<h3>外感病での位置</h3><p style="font-size:14px;margin:0">かぜなどの外感病で、この邪から始まる病の進み方です。進んだ先が図の証になるものは、そのボタンで移れます。</p><ul class="gkl">${In.map(g=>gkLi(g,false)).join('')}</ul>`;
+  if(To.length)o+=`<h3>外感病から来る場合</h3><ul class="gkl">${To.map(g=>gkLi(g,true)).join('')}</ul>`;
+  return o?o+gkNote+gkOnBtn():''}
+function gkHL(f){svg.querySelectorAll('.gf').forEach(g=>g.classList.toggle('on',f(g.dataset)))}
 function show(name,scroll){const n=NI[name];if(!n)return;
   svg.classList.add('sel');
   const rel=E.map((e,i)=>[e,i]).filter(([e])=>e.a===name||e.b===name);
   const nb=new Set(rel.filter(([e])=>e.k!=='far').map(([e])=>e.a===name?e.b:e.a));
   const czs=CZ.filter(z=>z.to.includes(name));czs.forEach(z=>nb.add('cz:'+z.s));
+  if(GKON())GK.forEach(g=>{if(g.a===name)g.to.forEach(t=>nb.add(t));if(g.to.includes(name))nb.add(g.a)});
+  gkHL(d=>d.a===name||d.t===name);
   svg.querySelectorAll('.nd').forEach(g=>{const k=g.dataset.c?'cz:'+g.dataset.c:g.dataset.n;g.classList.toggle('on',!g.dataset.c&&g.dataset.n===name);g.classList.toggle('nb',nb.has(k))});
   svg.querySelectorAll('.cl').forEach(g=>g.classList.toggle('on',g.dataset.t===name));
   svg.querySelectorAll('.eg').forEach(g=>{const e=E[+g.dataset.e];const on=e.a===name||e.b===name;g.classList.toggle('on',on);const p=g.querySelector('path');if(e.k!=='d')p.setAttribute('marker-end',on?'url(#aro)':'url(#ar)')});
@@ -221,6 +284,7 @@ function show(name,scroll){const n=NI[name];if(!n)return;
   <h3>証</h3>${card(n.s)}
   <h3>対応する治法</h3>${card(n.h,true)}
   ${czs.length?`<h3>きっかけになりやすい病因</h3><ul class="rel">${czs.map(z=>`<li><button data-cz="${esc(z.s)}">${esc(z.s)}</button> <span class="far">${esc(z.w)}</span></li>`).join('')}</ul>`:''}
+  ${gkSec(name)}
   ${rel.length?`<h3>つながり</h3><ul class="rel">${rel.map(relLi).join('')}</ul>`:''}
   <h3>治法と代表方剤</h3>${S.length?S.map(s=>`<div class="sec"><b>${esc(s[0])}</b>${s[1].map(([nm,m])=>m?(EMB?`<button type="button" class="fx" data-fx="${esc(m)}" title="押すと「つながり」の図で開きます${m!==nm?'（'+esc(m)+'）':''}">${esc(nm)}</button>`:`<span class="fx" title="148処方にある処方${m!==nm?'（'+esc(m)+'）':''}">${esc(nm)}</span>`):`<span class="fx no" title="148処方にない処方">${esc(nm)}</span>`).join('')||'<span class="mute">代表方剤の記載なし</span>'}</div>`).join(''):'<p class="mute">治法の見出しに、この用語はありません。</p>'}
   <p class="mute" style="margin-top:8px">濃い色の処方＝アプリの148処方にあるもの${EMB?'（押すと「つながり」の図で開きます）':''}。点線＝148処方にないもの。</p>`;
@@ -231,16 +295,21 @@ function showCause(name,scroll){const z=CI[name];if(!z)return;
   svg.querySelectorAll('.nd').forEach(g=>{g.classList.toggle('on',g.dataset.c===name);g.classList.toggle('nb',!g.dataset.c&&T.has(g.dataset.n))});
   svg.querySelectorAll('.eg').forEach(g=>g.classList.remove('on'));
   svg.querySelectorAll('.cl').forEach(g=>g.classList.toggle('on',g.dataset.c===name));
+  const gx=name==='外からの邪';gkHL(()=>gx);
+  const LN=[['傷寒（六経弁証）','風寒','寒の邪。太陽→陽明・少陽→太陰→少陰→厥陰と進む'],['温病（衛気営血・三焦）','風熱','熱の邪。衛分→気分→営分→血分、上焦→中焦→下焦と深くなる'],['燥の病','燥熱','乾燥の邪。まず肺（上焦）をおかす'],['暑病','暑邪','夏の暑さの邪。気と津液を消耗し、湿を伴いやすい']];
   $('#pane').innerHTML=`<span class="tag" style="background:${CZC}">病因（きっかけ）</span>
   <h2>${esc(z.s)}</h2><div>${esc(z.d)}</div>
   <h3>西洋医学で近いもの</h3><div>${esc(z.wd)}</div>
   <h3>結びつきやすい証</h3><ul class="rel">${z.to.map(t=>{const n=NI[t];return `<li><button data-go="${esc(t)}">${esc(t)}</button>${n?` <span style="color:var(--ho);font-weight:700">→ ${esc(n.h)}</span>`:''}</li>`}).join('')}</ul>
+  ${gx?`<h3>外感病（急性の熱の出る病気）との関係</h3><p style="font-size:14px;margin:0">外からの邪で始まる病は、アプリの外感病タブで病期ごとに並べています。図の「外から入る邪（外感）」の4つの箱が入口です。</p>
+  <ul class="gkl">${LN.map(([l,b,d])=>`<li><b>${esc(l)}</b> <span class="st">入口：</span><button type="button" data-go="${esc(b)}">${esc(b)}</button><div class="st">${esc(d)}</div></li>`).join('')}</ul>${gkOnBtn()}`:''}
   <p class="mute" style="margin-top:8px">証の名前を押すと、その証の説明と代表方剤が出ます。病因と証の結びつきは目安です（下書き）。</p>`;
   if(scroll&&matchMedia('(max-width:900px)').matches)$('#pane').scrollIntoView({behavior:'smooth',block:'start'});
   try{history.replaceState(null,'','#'+encodeURIComponent(name))}catch(e){}}
-function clear(){svg.classList.remove('sel');svg.querySelectorAll('.on,.nb').forEach(g=>g.classList.remove('on','nb'));svg.querySelectorAll('.eg path').forEach(p=>{if(!p.parentNode.classList.contains('dash'))p.setAttribute('marker-end','url(#ar)')});
+function clear(){svg.classList.remove('sel');gkHL(()=>false);svg.querySelectorAll('.on,.nb').forEach(g=>g.classList.remove('on','nb'));svg.querySelectorAll('.eg path').forEach(p=>{if(!p.parentNode.classList.contains('dash'))p.setAttribute('marker-end','url(#ar)')});
   $('#pane').innerHTML=`<h2>使い方</h2><p>図の箱を押すと、ここに説明が出ます。</p>
   <h3>分類</h3><ul class="rel"><li><span class="tag" style="background:${CZC}">病因（きっかけ）</span></li>${Object.values(GR).map(G=>`<li><span class="tag" style="background:${G.col}">${esc(G.name)}</span></li>`).join('')}</ul>
+  <h3>外感病との関係</h3><p style="font-size:14px">かぜなどの外感病は「外から入る邪（外感）」の4つの箱が入口です。図の上の<b>外感病の流れ</b>を押すと、病が進んで行き着く証へ青い線が出ます（例：風寒 → 少陰寒化 → 陽虚）。</p>
   <h3>読み方の例</h3><p style="font-size:14px">水の過剰は、<b>水湿</b>（薄く広がった水分）に冷え・熱・風が加わると<b>寒湿・湿熱・風湿</b>に、濃くなると<b>痰湿</b>になり、一か所にたまると<b>痰飲</b>になります。痰飲は、ねばる<b>痰</b>と、さらさらの<b>飲</b>に分かれ、痰はさらに性質で5つ（風痰・湿痰・寒痰・熱痰・燥痰）に分かれます。それぞれの治法の名前は「何を（寒・熱・燥・湿・風）＋どうする（化痰・利湿など）」の組み合わせです。</p>`;
   try{history.replaceState(null,'',location.pathname)}catch(e){}}
 function setPane(open,save){$('#mn').classList.toggle('pc',!open);const b=$('#pnb');b.setAttribute('aria-expanded',open);b.textContent=open?'説明欄をしまう':'説明欄を出す';if(save)try{localStorage.setItem('ymPane',open?'1':'0')}catch(e){}}
@@ -251,9 +320,13 @@ svg.addEventListener('click',ev=>{const g=ev.target.closest('.nd');if(g)pick(g,t
 svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.nd');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g,true)}});
 function goBox(name){setPane(true);show(name);const g=svg.querySelector(`.nd[data-n="${CSS.escape(name)}"]`);if(g){g.focus({preventScroll:true});const r=g.getBoundingClientRect(),w=$('#mapw').getBoundingClientRect();if(r.left<w.left||r.right>w.right)$('#mapw').scrollBy({left:r.left-w.left-w.width/2,behavior:'smooth'})}}
 if(EMB)window.addEventListener('message',e=>{const d=e.data;if(d&&typeof d.ym==='string'&&NI[d.ym])goBox(d.ym)});
-$('#pane').addEventListener('click',ev=>{const f=ev.target.closest('[data-fx]');if(f&&EMB){window.parent.postMessage({fx:f.dataset.fx},'*');return}const c=ev.target.closest('[data-cz]');if(c){showCause(c.dataset.cz);return}const b=ev.target.closest('[data-go]');if(!b)return;show(b.dataset.go);
+$('#pane').addEventListener('click',ev=>{const f=ev.target.closest('[data-fx]');if(f&&EMB){window.parent.postMessage({fx:f.dataset.fx},'*');return}const k=ev.target.closest('[data-gk]');if(k&&EMB){window.parent.postMessage({gk:k.dataset.gk},'*');return}if(ev.target.closest('[data-gkon]')){setGk(true,true);return}const c=ev.target.closest('[data-cz]');if(c){showCause(c.dataset.cz);return}const b=ev.target.closest('[data-go]');if(!b)return;show(b.dataset.go);
   const g=svg.querySelector(`.nd[data-n="${CSS.escape(b.dataset.go)}"]`);if(g){g.focus({preventScroll:true});const r=g.getBoundingClientRect(),w=$('#mapw').getBoundingClientRect();if(r.left<w.left||r.right>w.right)$('#mapw').scrollBy({left:r.left-w.left-w.width/2,behavior:'smooth'})}});
 $('#clr').onclick=clear;
+function setGk(on,save){svg.classList.toggle('gk',on);$('#gkb').setAttribute('aria-pressed',on);$('#lgk').hidden=!on;if(save)try{localStorage.setItem('ymGk',on?'1':'0')}catch(e){}
+  const o=svg.querySelector('.nd.on');if(o)o.dataset.c?showCause(o.dataset.c):show(o.dataset.n)}
+$('#gkb').onclick=e=>setGk(e.currentTarget.getAttribute('aria-pressed')!=='true',true);
+try{if(localStorage.getItem('ymGk')==='1')setGk(true)}catch(e){}
 $('#fit').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);$('#mapw').classList.toggle('fitoff',!on)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
 const h0=decodeURIComponent(location.hash.slice(1));if(CI[h0])showCause(h0);else if(NI[h0]){show(h0);const g=svg.querySelector(`.nd[data-n="${CSS.escape(h0)}"]`),w=$('#mapw');w.scrollLeft=g.getBoundingClientRect().left-w.getBoundingClientRect().left-w.clientWidth/3}else{clear();try{if(localStorage.getItem('ymPane')==='0')setPane(false)}catch(e){}}

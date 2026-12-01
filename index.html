@@ -1304,6 +1304,9 @@ function renderYm(t){const b=$('#ym');let f=b.querySelector('iframe');if(!f){f=d
 function gotoYm(t){renderYm(t);setView('ym')}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-ym]');if(!a)return;e.preventDefault();if(typeof glHide==='function')glHide();gotoYm(a.dataset.ym||'')},true);
 window.addEventListener('message',e=>{const d=e.data;if(!d||typeof d.fx!=='string'||!D.F[d.fx])return;setView('nw');select(d.fx,true)});
+/* 関係図の外感病の証を押したとき：外感病タブのその証へ移る */
+window.addEventListener('message',e=>{const d=e.data;if(!d||typeof d.gk!=='string')return;let id=null;
+  PX.G.lanes.forEach((L,li)=>L.stages.forEach((st,si)=>st.items.forEach((it,ii)=>{if(!id&&it.sho===d.gk)id=`${li}-${si}-${ii}`})));if(id)gotoGk(id)});
 /* h は生薬1つ、または「A＋B」（両方含む） */
 function hasH(n,h){const hs=F[n].herbs;return h.split('＋').every(x=>hs.includes(x))}
 const FXA={'理中湯':'人参湯'};

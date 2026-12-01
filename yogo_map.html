@@ -59,6 +59,11 @@ aside h3{font-size:15px;margin:14px 0 4px;color:#2F4F5A;border-bottom:1px solid 
 button.fx{font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
 button.fx:hover{background:#CFE0E6}
 .emb h1{font-size:17px}.emb .foot{display:none}
+.nd.cz rect.b{fill:#F4F5F6}
+.nd.cz .h{fill:var(--sub);font-weight:400}
+.cl{display:none}
+.cl path{fill:none;stroke:#5A6470;stroke-width:2.2;stroke-dasharray:5 4}
+svg.sel .cl.on{display:inline}
 .foot{padding:0 20px 24px;color:var(--sub);font-size:12px}
 @media (max-width:900px){
   main{grid-template-columns:1fr;padding:8px 10px 16px}
@@ -70,7 +75,7 @@ button.fx:hover{background:#CFE0E6}
 <body>
 <header>
   <h1>証と治法の関係図 <span class="drf">下書き・先生の確認前</span></h1>
-  <p class="intro">箱の上の太字が<b>証（体の状態）</b>、下の緑の字が<b>それに対応する治法（治し方）</b>です。矢印は「こうなると、こちらの証になる」という関係を表します。箱を押すと、右（スマホでは図の下）に用語の説明・似た用語との違い・治法と代表方剤が出ます。西洋医学の言葉は近いものの例で、同じではありません。</p>
+  <p class="intro">一番上の段は<b>病因（きっかけ）</b>で、押すと結びつきやすい証が光ります。その下の箱の上の太字が<b>証（体の状態）</b>、下の緑の字が<b>それに対応する治法（治し方）</b>です。矢印は「こうなると、こちらの証になる」という関係を表します。箱を押すと、右（スマホでは図の下）に用語の説明・似た用語との違い・治法と代表方剤が出ます。西洋医学の言葉は近いものの例で、同じではありません。</p>
   <div class="legend">
     <span><svg width="44" height="10"><path d="M2 5H38" stroke="#7F8C8E" stroke-width="1.8" marker-end="url(#ar)"/></svg>移り変わる・生じる</span>
     <span><svg width="44" height="10"><path d="M2 5H40" stroke="#7F8C8E" stroke-width="1.8" stroke-dasharray="6 5"/></svg>ほぼ同じもの</span>
@@ -120,6 +125,21 @@ const N=[
   ['食滞','消食導滞','ic',5,4],['熱結','清熱瀉下','ic',6,4],['腸虚滑脱','固渋止瀉','ic',7,4]
 ].map(([s,h,g,c,r])=>({s,h,g,c,r}));
 const NI={};N.forEach(n=>NI[n.s]=n);
+/* ---- 病因（きっかけ）の段：一番上の行。[名前, 西洋医学で近い誘因, 説明, 結びつきやすい証] 下書き ---- */
+const CZC='#5A6470';
+const CZ=[
+  ['外からの邪','かぜ・感染症','かぜなど、外から入る原因（風・寒・暑・湿・燥・熱）。さむけ・発熱・脈が浮くなど、体表の症状から始まる','感染症（かぜ・インフルエンザなど）の初期、気候の影響',['風寒','風熱','燥熱','暑邪','風湿']],
+  ['精神的ストレス','自律神経の乱れ','情緒の乱れで気の巡りがとどこおり、肝や心の働きが乱れる。気分で変わる症状・移動する張る痛み・ガスがたまる・動くと軽くなる','自律神経の乱れ、心身の緊張',['気滞','気逆','肝火','肝陽上亢']],
+  ['外傷','打撲・内出血','打撲などで血の流れがとどこおる。決まった場所の刺す痛み・夜に悪化・あざ','打撲・内出血・血腫',['瘀血']],
+  ['暴飲・暴食','消化不良','食べすぎ・飲みすぎで胃腸（脾胃）が弱り、食べ物や余分な水がとどまる。もたれ・すっぱいげっぷ・軟便','消化不良・胃もたれ',['食滞','水湿','痰湿']],
+  ['寒冷の環境','冷え・代謝低下','冷えで温める力（陽）が弱り、水や血が冷えて固まる。引き絞られる痛み・冷えで悪化','冷え・代謝の低下・寒さによる血行不良',['陽虚','寒湿','飲','血寒','瘀血']],
+  ['温暖の環境','炎症・熱中症','熱がこもり、火・湿熱・熱を帯びた痰を生む。焼ける痛み・熱で悪化','炎症・熱中症・発熱',['肝火','血熱','湿熱','熱痰','熱結']],
+  ['多湿・水分過多','むくみ','湿気や水分のとりすぎで、余分な水（湿）がたまる。重く鈍い痛み・湿度で悪化・かゆみ','むくみ・水分代謝の低下',['水湿','痰湿','湿痰','風湿']],
+  ['乾燥の環境','脱水・粘膜乾燥','乾燥で体の潤い（津液・陰）が減る。乾燥で悪化・ふつう痛みはない・かゆみ','脱水・粘膜や皮膚の乾燥',['津液不足','陰虚','燥熱','燥痰']],
+  ['疲労・消耗','慢性疲労・加齢','疲れや消耗で、気・血・精が足りなくなる。疲れで悪化する','慢性疲労・加齢・病後の体力低下',['気虚','血虚','陰虚','精虚','陽虚']]
+].map(([s,w,d,wd,to],c)=>({s,w,d,wd,to,c,r:0}));
+const CI={};CZ.forEach(z=>CI[z.s]=z);
+N.forEach(n=>n.r+=1);
 /* 関係：[元, 先, 説明, 種類]。種類 d＝点線（ほぼ同じ）、far＝図に線を引かない遠いつながり */
 const E=[
   ['気滞','気逆','上へ突き上げる'],['気虚','陽虚','冷えが加わる'],['気虚','血虚','気が血を作る'],
@@ -158,6 +178,15 @@ E.forEach((e,i)=>{if(e.k==='far')return;const A=NI[e.a],B=NI[e.b];
   const horiz=Math.abs(y1-y2)<2;const mx=(x1+x2)/2,my=(y1+y2)/2;
   const lx=mx,ly=horiz?my-9:my+4;
   h+=`<g class="eg${e.k==='d'?' dash':''}" data-e="${i}"><path d="M${x1} ${y1}L${x2} ${y2}"${e.k==='d'?'':' marker-end="url(#ar)"'}/>${e.t?`<text x="${lx}" y="${ly}" text-anchor="middle">${esc(e.t)}</text>`:''}</g>`});
+/* 病因の段：枠・線（選んだときだけ出す）・箱 */
+{const x2=px(CZ.at(-1))+W+12;h+=`<g class="grp"><rect x="${X0-12}" y="${Y0-32}" width="${x2-X0+12}" height="${H+44}" rx="14" fill="${CZC}10" stroke="${CZC}66"/><text x="${X0}" y="${Y0-12}" fill="${CZC}">病因（きっかけ）</text></g>`;
+CZ.forEach(z=>z.to.forEach(t=>{const n=NI[t];if(!n)return;const sx=px(z)+W/2,sy=py(z)+H,tx=px(n)+W/2,ty=py(n)-3;
+  h+=`<g class="cl" data-c="${esc(z.s)}" data-t="${esc(t)}"><path d="M${sx} ${sy}C${sx} ${sy+70},${tx} ${ty-70},${tx} ${ty}" marker-end="url(#ar)"/></g>`}));
+CZ.forEach(z=>{const x=px(z),y=py(z);
+  h+=`<g class="nd cz" data-c="${esc(z.s)}" tabindex="0" role="button" aria-label="病因：${esc(z.s)}"><rect class="b" x="${x}" y="${y}" width="${W}" height="${H}" rx="9" stroke="${CZC}"/>
+  <rect x="${x}" y="${y}" width="6" height="${H}" rx="3" fill="${CZC}"/>
+  <text class="s" x="${x+W/2+3}" y="${y+25}" text-anchor="middle">${esc(z.s)}</text><line x1="${x+12}" x2="${x+W-8}" y1="${y+35}" y2="${y+35}"/>
+  <text class="h" x="${x+W/2+3}" y="${y+52}" text-anchor="middle">${esc(z.w)}</text></g>`})}
 /* 箱 */
 N.forEach(n=>{const G=GR[n.g],x=px(n),y=py(n);
   h+=`<g class="nd" data-n="${esc(n.s)}" tabindex="0" role="button" aria-label="${esc(n.s)}（治法：${esc(n.h)}）"><rect class="b" x="${x}" y="${y}" width="${W}" height="${H}" rx="9" stroke="${G.col}"/>
@@ -176,7 +205,9 @@ function show(name,scroll){const n=NI[name];if(!n)return;
   svg.classList.add('sel');
   const rel=E.map((e,i)=>[e,i]).filter(([e])=>e.a===name||e.b===name);
   const nb=new Set(rel.filter(([e])=>e.k!=='far').map(([e])=>e.a===name?e.b:e.a));
-  svg.querySelectorAll('.nd').forEach(g=>{g.classList.toggle('on',g.dataset.n===name);g.classList.toggle('nb',nb.has(g.dataset.n))});
+  const czs=CZ.filter(z=>z.to.includes(name));czs.forEach(z=>nb.add('cz:'+z.s));
+  svg.querySelectorAll('.nd').forEach(g=>{const k=g.dataset.c?'cz:'+g.dataset.c:g.dataset.n;g.classList.toggle('on',!g.dataset.c&&g.dataset.n===name);g.classList.toggle('nb',nb.has(k))});
+  svg.querySelectorAll('.cl').forEach(g=>g.classList.toggle('on',g.dataset.t===name));
   svg.querySelectorAll('.eg').forEach(g=>{const e=E[+g.dataset.e];const on=e.a===name||e.b===name;g.classList.toggle('on',on);const p=g.querySelector('path');if(e.k!=='d')p.setAttribute('marker-end',on?'url(#aro)':'url(#ar)')});
   const G=GR[n.g];const S=secsFor(n);
   const relLi=([e])=>{const o=e.a===name?e.b:e.a,dir=e.k==='d'?'≒':(e.a===name?'→':'←');const go=NI[o]?`<button data-go="${esc(o)}">${esc(o)}</button>`:`<b>${esc(o)}</b>`;
@@ -185,26 +216,40 @@ function show(name,scroll){const n=NI[name];if(!n)return;
   <h2>${esc(n.s)}<span style="font-size:15px;color:var(--ho)">　→ ${esc(n.h)}</span></h2>
   <h3>証</h3>${card(n.s)}
   <h3>対応する治法</h3>${card(n.h,true)}
+  ${czs.length?`<h3>きっかけになりやすい病因</h3><ul class="rel">${czs.map(z=>`<li><button data-cz="${esc(z.s)}">${esc(z.s)}</button> <span class="far">${esc(z.w)}</span></li>`).join('')}</ul>`:''}
   ${rel.length?`<h3>つながり</h3><ul class="rel">${rel.map(relLi).join('')}</ul>`:''}
   <h3>治法と代表方剤</h3>${S.length?S.map(s=>`<div class="sec"><b>${esc(s[0])}</b>${s[1].map(([nm,m])=>m?(EMB?`<button type="button" class="fx" data-fx="${esc(m)}" title="押すと「つながり」の図で開きます${m!==nm?'（'+esc(m)+'）':''}">${esc(nm)}</button>`:`<span class="fx" title="148処方にある処方${m!==nm?'（'+esc(m)+'）':''}">${esc(nm)}</span>`):`<span class="fx no" title="148処方にない処方">${esc(nm)}</span>`).join('')||'<span class="mute">代表方剤の記載なし</span>'}</div>`).join(''):'<p class="mute">治法の見出しに、この用語はありません。</p>'}
   <p class="mute" style="margin-top:8px">濃い色の処方＝アプリの148処方にあるもの${EMB?'（押すと「つながり」の図で開きます）':''}。点線＝148処方にないもの。</p>`;
   if(scroll&&matchMedia('(max-width:900px)').matches)$('#pane').scrollIntoView({behavior:'smooth',block:'start'});
   try{history.replaceState(null,'','#'+encodeURIComponent(name))}catch(e){}}
+function showCause(name,scroll){const z=CI[name];if(!z)return;
+  svg.classList.add('sel');const T=new Set(z.to);
+  svg.querySelectorAll('.nd').forEach(g=>{g.classList.toggle('on',g.dataset.c===name);g.classList.toggle('nb',!g.dataset.c&&T.has(g.dataset.n))});
+  svg.querySelectorAll('.eg').forEach(g=>g.classList.remove('on'));
+  svg.querySelectorAll('.cl').forEach(g=>g.classList.toggle('on',g.dataset.c===name));
+  $('#pane').innerHTML=`<span class="tag" style="background:${CZC}">病因（きっかけ）</span>
+  <h2>${esc(z.s)}</h2><div>${esc(z.d)}</div>
+  <h3>西洋医学で近いもの</h3><div>${esc(z.wd)}</div>
+  <h3>結びつきやすい証</h3><ul class="rel">${z.to.map(t=>{const n=NI[t];return `<li><button data-go="${esc(t)}">${esc(t)}</button>${n?` <span style="color:var(--ho);font-weight:700">→ ${esc(n.h)}</span>`:''}</li>`}).join('')}</ul>
+  <p class="mute" style="margin-top:8px">証の名前を押すと、その証の説明と代表方剤が出ます。病因と証の結びつきは目安です（下書き）。</p>`;
+  if(scroll&&matchMedia('(max-width:900px)').matches)$('#pane').scrollIntoView({behavior:'smooth',block:'start'});
+  try{history.replaceState(null,'','#'+encodeURIComponent(name))}catch(e){}}
 function clear(){svg.classList.remove('sel');svg.querySelectorAll('.on,.nb').forEach(g=>g.classList.remove('on','nb'));svg.querySelectorAll('.eg path').forEach(p=>{if(!p.parentNode.classList.contains('dash'))p.setAttribute('marker-end','url(#ar)')});
   $('#pane').innerHTML=`<h2>使い方</h2><p>図の箱を押すと、ここに説明が出ます。</p>
-  <h3>分類</h3><ul class="rel">${Object.values(GR).map(G=>`<li><span class="tag" style="background:${G.col}">${esc(G.name)}</span></li>`).join('')}</ul>
+  <h3>分類</h3><ul class="rel"><li><span class="tag" style="background:${CZC}">病因（きっかけ）</span></li>${Object.values(GR).map(G=>`<li><span class="tag" style="background:${G.col}">${esc(G.name)}</span></li>`).join('')}</ul>
   <h3>読み方の例</h3><p style="font-size:14px">水の過剰は、<b>水湿</b>（薄く広がった水分）に冷え・熱・風が加わると<b>寒湿・湿熱・風湿</b>に、濃くなると<b>痰湿</b>になり、一か所にたまると<b>痰飲</b>になります。痰飲は、ねばる<b>痰</b>と、さらさらの<b>飲</b>に分かれ、痰はさらに性質で5つ（風痰・湿痰・寒痰・熱痰・燥痰）に分かれます。それぞれの治法の名前は「何を（寒・熱・燥・湿・風）＋どうする（化痰・利湿など）」の組み合わせです。</p>`;
   try{history.replaceState(null,'',location.pathname)}catch(e){}}
-svg.addEventListener('click',ev=>{const g=ev.target.closest('.nd');if(g)show(g.dataset.n,true)});
-svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.nd');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();show(g.dataset.n,true)}});
+const pick=(g,s)=>g.dataset.c?showCause(g.dataset.c,s):show(g.dataset.n,s);
+svg.addEventListener('click',ev=>{const g=ev.target.closest('.nd');if(g)pick(g,true)});
+svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.nd');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g,true)}});
 function goBox(name){show(name);const g=svg.querySelector(`.nd[data-n="${CSS.escape(name)}"]`);if(g){g.focus({preventScroll:true});const r=g.getBoundingClientRect(),w=$('#mapw').getBoundingClientRect();if(r.left<w.left||r.right>w.right)$('#mapw').scrollBy({left:r.left-w.left-w.width/2,behavior:'smooth'})}}
 if(EMB)window.addEventListener('message',e=>{const d=e.data;if(d&&typeof d.ym==='string'&&NI[d.ym])goBox(d.ym)});
-$('#pane').addEventListener('click',ev=>{const f=ev.target.closest('[data-fx]');if(f&&EMB){window.parent.postMessage({fx:f.dataset.fx},'*');return}const b=ev.target.closest('[data-go]');if(!b)return;show(b.dataset.go);
+$('#pane').addEventListener('click',ev=>{const f=ev.target.closest('[data-fx]');if(f&&EMB){window.parent.postMessage({fx:f.dataset.fx},'*');return}const c=ev.target.closest('[data-cz]');if(c){showCause(c.dataset.cz);return}const b=ev.target.closest('[data-go]');if(!b)return;show(b.dataset.go);
   const g=svg.querySelector(`.nd[data-n="${CSS.escape(b.dataset.go)}"]`);if(g){g.focus({preventScroll:true});const r=g.getBoundingClientRect(),w=$('#mapw').getBoundingClientRect();if(r.left<w.left||r.right>w.right)$('#mapw').scrollBy({left:r.left-w.left-w.width/2,behavior:'smooth'})}});
 $('#clr').onclick=clear;
 $('#fit').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);$('#mapw').classList.toggle('fitoff',!on)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
-const h0=decodeURIComponent(location.hash.slice(1));if(NI[h0]){show(h0);const g=svg.querySelector(`.nd[data-n="${CSS.escape(h0)}"]`),w=$('#mapw');w.scrollLeft=g.getBoundingClientRect().left-w.getBoundingClientRect().left-w.clientWidth/3}else clear();
+const h0=decodeURIComponent(location.hash.slice(1));if(CI[h0])showCause(h0);else if(NI[h0]){show(h0);const g=svg.querySelector(`.nd[data-n="${CSS.escape(h0)}"]`),w=$('#mapw');w.scrollLeft=g.getBoundingClientRect().left-w.getBoundingClientRect().left-w.clientWidth/3}else clear();
 })();
 </script>
 </body>

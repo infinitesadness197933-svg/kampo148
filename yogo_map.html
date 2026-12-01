@@ -24,6 +24,8 @@ svg#map{display:block;width:100%;min-width:1200px;height:auto}
 .fitoff svg#map{width:1644px}
 main.pc{grid-template-columns:minmax(0,1fr)}
 main.pc aside{display:none}
+.pcx{float:right;margin:-4px -6px 4px 8px;border:1px solid #C9D0CC;background:#fff;border-radius:7px;padding:1px 8px;font:inherit;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer}
+.pcx:hover{background:#E4ECEF;color:var(--ink)}
 .grp rect{stroke-width:1.5}
 .grp text{font-size:14px;font-weight:700}
 .nd{cursor:pointer}
@@ -86,10 +88,10 @@ svg.sel .cl.on{display:inline}
 </header>
 <main id="mn">
   <div class="mapw" id="mapw">
-    <div class="tools"><button id="fit" aria-pressed="true">幅に合わせる</button><button id="clr">選択を外す</button><button id="pnb" aria-controls="pane" aria-expanded="true">説明欄をしまう</button></div>
+    <div class="tools"><button id="fit" aria-pressed="true">幅に合わせる</button><button id="clr">選択を外す</button><button id="pnb" aria-controls="side" aria-expanded="true">説明欄をしまう</button></div>
     <svg id="map" role="img" aria-label="証と治法の関係図"></svg>
   </div>
-  <aside id="pane" aria-live="polite"></aside>
+  <aside id="side"><button type="button" class="pcx" id="pcx" aria-controls="side" title="説明欄をしまう">しまう ›</button><div id="pane" aria-live="polite"></div></aside>
 </main>
 <p class="foot">データ：用語の説明＝data/yogo.json、治法と代表方剤＝data/hoyaku.json（下書き）。tools/build_pdf_data.py --html-only で作り直せます。</p>
 <script>
@@ -242,6 +244,7 @@ function clear(){svg.classList.remove('sel');svg.querySelectorAll('.on,.nb').for
   <h3>読み方の例</h3><p style="font-size:14px">水の過剰は、<b>水湿</b>（薄く広がった水分）に冷え・熱・風が加わると<b>寒湿・湿熱・風湿</b>に、濃くなると<b>痰湿</b>になり、一か所にたまると<b>痰飲</b>になります。痰飲は、ねばる<b>痰</b>と、さらさらの<b>飲</b>に分かれ、痰はさらに性質で5つ（風痰・湿痰・寒痰・熱痰・燥痰）に分かれます。それぞれの治法の名前は「何を（寒・熱・燥・湿・風）＋どうする（化痰・利湿など）」の組み合わせです。</p>`;
   try{history.replaceState(null,'',location.pathname)}catch(e){}}
 function setPane(open,save){$('#mn').classList.toggle('pc',!open);const b=$('#pnb');b.setAttribute('aria-expanded',open);b.textContent=open?'説明欄をしまう':'説明欄を出す';if(save)try{localStorage.setItem('ymPane',open?'1':'0')}catch(e){}}
+$('#pcx').onclick=()=>{setPane(false,true);$('#pnb').focus()};
 $('#pnb').onclick=()=>setPane($('#mn').classList.contains('pc'),true);
 const pick=(g,s)=>{setPane(true);g.dataset.c?showCause(g.dataset.c,s):show(g.dataset.n,s)};
 svg.addEventListener('click',ev=>{const g=ev.target.closest('.nd');if(g)pick(g,true)});

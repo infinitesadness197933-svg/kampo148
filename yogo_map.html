@@ -22,6 +22,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;padding:8px
 .tools button[aria-pressed=true]{background:#2F4F5A;color:#fff;border-color:#2F4F5A}
 svg#map{display:block;width:100%;min-width:1200px;height:auto}
 .fitoff svg#map{width:1644px}
+main.pc{grid-template-columns:minmax(0,1fr)}
+main.pc aside{display:none}
 .grp rect{stroke-width:1.5}
 .grp text{font-size:14px;font-weight:700}
 .nd{cursor:pointer}
@@ -82,9 +84,9 @@ svg.sel .cl.on{display:inline}
     <span>図に線のない遠いつながりは、箱を押すと「つながり」に出ます</span>
   </div>
 </header>
-<main>
+<main id="mn">
   <div class="mapw" id="mapw">
-    <div class="tools"><button id="fit" aria-pressed="true">幅に合わせる</button><button id="clr">選択を外す</button></div>
+    <div class="tools"><button id="fit" aria-pressed="true">幅に合わせる</button><button id="clr">選択を外す</button><button id="pnb" aria-controls="pane" aria-expanded="true">説明欄をしまう</button></div>
     <svg id="map" role="img" aria-label="証と治法の関係図"></svg>
   </div>
   <aside id="pane" aria-live="polite"></aside>
@@ -239,17 +241,19 @@ function clear(){svg.classList.remove('sel');svg.querySelectorAll('.on,.nb').for
   <h3>分類</h3><ul class="rel"><li><span class="tag" style="background:${CZC}">病因（きっかけ）</span></li>${Object.values(GR).map(G=>`<li><span class="tag" style="background:${G.col}">${esc(G.name)}</span></li>`).join('')}</ul>
   <h3>読み方の例</h3><p style="font-size:14px">水の過剰は、<b>水湿</b>（薄く広がった水分）に冷え・熱・風が加わると<b>寒湿・湿熱・風湿</b>に、濃くなると<b>痰湿</b>になり、一か所にたまると<b>痰飲</b>になります。痰飲は、ねばる<b>痰</b>と、さらさらの<b>飲</b>に分かれ、痰はさらに性質で5つ（風痰・湿痰・寒痰・熱痰・燥痰）に分かれます。それぞれの治法の名前は「何を（寒・熱・燥・湿・風）＋どうする（化痰・利湿など）」の組み合わせです。</p>`;
   try{history.replaceState(null,'',location.pathname)}catch(e){}}
-const pick=(g,s)=>g.dataset.c?showCause(g.dataset.c,s):show(g.dataset.n,s);
+function setPane(open,save){$('#mn').classList.toggle('pc',!open);const b=$('#pnb');b.setAttribute('aria-expanded',open);b.textContent=open?'説明欄をしまう':'説明欄を出す';if(save)try{localStorage.setItem('ymPane',open?'1':'0')}catch(e){}}
+$('#pnb').onclick=()=>setPane($('#mn').classList.contains('pc'),true);
+const pick=(g,s)=>{setPane(true);g.dataset.c?showCause(g.dataset.c,s):show(g.dataset.n,s)};
 svg.addEventListener('click',ev=>{const g=ev.target.closest('.nd');if(g)pick(g,true)});
 svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.nd');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g,true)}});
-function goBox(name){show(name);const g=svg.querySelector(`.nd[data-n="${CSS.escape(name)}"]`);if(g){g.focus({preventScroll:true});const r=g.getBoundingClientRect(),w=$('#mapw').getBoundingClientRect();if(r.left<w.left||r.right>w.right)$('#mapw').scrollBy({left:r.left-w.left-w.width/2,behavior:'smooth'})}}
+function goBox(name){setPane(true);show(name);const g=svg.querySelector(`.nd[data-n="${CSS.escape(name)}"]`);if(g){g.focus({preventScroll:true});const r=g.getBoundingClientRect(),w=$('#mapw').getBoundingClientRect();if(r.left<w.left||r.right>w.right)$('#mapw').scrollBy({left:r.left-w.left-w.width/2,behavior:'smooth'})}}
 if(EMB)window.addEventListener('message',e=>{const d=e.data;if(d&&typeof d.ym==='string'&&NI[d.ym])goBox(d.ym)});
 $('#pane').addEventListener('click',ev=>{const f=ev.target.closest('[data-fx]');if(f&&EMB){window.parent.postMessage({fx:f.dataset.fx},'*');return}const c=ev.target.closest('[data-cz]');if(c){showCause(c.dataset.cz);return}const b=ev.target.closest('[data-go]');if(!b)return;show(b.dataset.go);
   const g=svg.querySelector(`.nd[data-n="${CSS.escape(b.dataset.go)}"]`);if(g){g.focus({preventScroll:true});const r=g.getBoundingClientRect(),w=$('#mapw').getBoundingClientRect();if(r.left<w.left||r.right>w.right)$('#mapw').scrollBy({left:r.left-w.left-w.width/2,behavior:'smooth'})}});
 $('#clr').onclick=clear;
 $('#fit').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);$('#mapw').classList.toggle('fitoff',!on)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
-const h0=decodeURIComponent(location.hash.slice(1));if(CI[h0])showCause(h0);else if(NI[h0]){show(h0);const g=svg.querySelector(`.nd[data-n="${CSS.escape(h0)}"]`),w=$('#mapw');w.scrollLeft=g.getBoundingClientRect().left-w.getBoundingClientRect().left-w.clientWidth/3}else clear();
+const h0=decodeURIComponent(location.hash.slice(1));if(CI[h0])showCause(h0);else if(NI[h0]){show(h0);const g=svg.querySelector(`.nd[data-n="${CSS.escape(h0)}"]`),w=$('#mapw');w.scrollLeft=g.getBoundingClientRect().left-w.getBoundingClientRect().left-w.clientWidth/3}else{clear();try{if(localStorage.getItem('ymPane')==='0')setPane(false)}catch(e){}}
 })();
 </script>
 </body>

@@ -471,7 +471,7 @@ body.vx #panel .vx{display:inline-flex}
 .gkr{font-size:12px;color:var(--sub);margin-top:4px;border-top:1px dashed #E1E5E1;padding-top:4px}
 .gkr .fxc{font-size:14px}
 @media (max-width:820px){.gkflow{grid-auto-columns:82%}}
-#ym iframe{flex:1;width:100%;border:0;background:var(--paper)}
+#ym iframe,#cx iframe{flex:1;width:100%;border:0;background:var(--paper)}
 body.ym #panel{display:none}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -491,6 +491,7 @@ body.ym #panel{display:none}
     <button role="tab" data-v="th" aria-selected="false">治法</button>
     <button role="tab" data-v="gk" aria-selected="false">外感病</button>
     <button role="tab" data-v="ym" aria-selected="false"><span class="tlg">証と治法の</span>関係図</button>
+    <button role="tab" data-v="cx" aria-selected="false"><span class="tlg">治法の</span>まとめ</button>
   </div>
   <div class="search"><input id="q" list="names" placeholder="処方名で探す（例：温清飲）" aria-label="処方名で探す"><datalist id="names"></datalist></div>
 </header>
@@ -520,6 +521,7 @@ body.ym #panel{display:none}
   <section class="view" id="th" aria-label="治法から処方を引く"></section>
   <section class="view" id="gk" aria-label="外感病の病期と処方"></section>
   <section class="view" id="ym" aria-label="証と治法の関係図"></section>
+  <section class="view" id="cx" aria-label="治法まとめ"></section>
   <aside id="panel" aria-live="polite"></aside>
 </main>
 <script>
@@ -585,7 +587,7 @@ panel.addEventListener('click',ev=>{const th=ev.target.closest('th[data-h]');if(
 let view='ov';
 function setView(v){if(view===v)return;const was=view;view=v;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   const sec=v==='d3'?'nw':v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===sec));
-  document.body.classList.toggle('vx',XV());document.body.classList.toggle('ym',v==='ym');if(v==='th')renderTh();if(v==='gk')renderGk();if(v==='ym')renderYm();
+  document.body.classList.toggle('vx',XV());document.body.classList.toggle('ym',v==='ym'||v==='cx');if(v==='th')renderTh();if(v==='gk')renderGk();if(v==='ym')renderYm();if(v==='cx')renderCx();
   if(sec==='nw'){initNet();$('#mapwrap').classList.toggle('m3',v==='d3');
     if(v==='d3'){start3D();if(W.focus)focus3D(W.focus)}else{C3.on=false;resizeWorld();if(was==='d3')focusPanel(W.focus)}}else C3.on=false;
   if(v==='ov')drawOv();}
@@ -1298,10 +1300,13 @@ flp.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(b
 flp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const li=e.target.closest('li[data-n]');if(li){select(li.dataset.n,true);renderFilter()}});
 
 /* ================= 薬対・弁証チャート・治法・外感病（下書き） ================= */
-function XV(){return view==='th'||view==='gk'||view==='ym'}
+function XV(){return view==='th'||view==='gk'||view==='ym'||view==='cx'}
 /* 証と治法の関係図（yogo_map.html）をタブの中に読み込む。関係図の処方を押すと、つながりの図でその処方を開く */
 function renderYm(t){const b=$('#ym');let f=b.querySelector('iframe');if(!f){f=document.createElement('iframe');f.title='証と治法の関係図';b.appendChild(f);f.src='yogo_map.html?emb=1'+(t?'#'+encodeURIComponent(t):'')}else if(t)f.contentWindow.postMessage({ym:t},'*')}
 function gotoYm(t){renderYm(t);setView('ym')}
+/* 治法まとめ（chiho_explorer.html）をタブの中に読み込む。処方・外感病・関係図へは、まとめの説明欄のボタンから移る */
+function renderCx(){const b=$('#cx');if(b.querySelector('iframe'))return;const f=document.createElement('iframe');f.title='治法まとめ';f.src='chiho_explorer.html?emb=1';b.appendChild(f)}
+window.addEventListener('message',e=>{const d=e.data;if(d&&typeof d.toYm==='string')gotoYm(d.toYm)});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-ym]');if(!a)return;e.preventDefault();if(typeof glHide==='function')glHide();gotoYm(a.dataset.ym||'')},true);
 window.addEventListener('message',e=>{const d=e.data;if(!d||typeof d.fx!=='string'||!D.F[d.fx])return;setView('nw');select(d.fx,true)});
 /* 関係図の外感病の証を押したとき：外感病タブのその証へ移る */
